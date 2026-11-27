@@ -41,11 +41,14 @@ export async function registerSyncRoutes(app:FastifyInstance,services:Downstream
  app.post('/internal/sync/spaces/:spaceID/documents/:documentID/attachments',async(req,reply)=>{
   const p=parse(z.object({spaceID:id,documentID:id}),req.params);
   const q=parse(z.object({transferID:z.string().uuid(),attachmentID:z.string().uuid(),relativePath:z.string().min(1).max(255),replacementBase:cursor.optional(),changedAt:editTime}).strict(),req.query);
-  const result=await run(req,async(db,s)=>{
+  await run(req,async(db,s)=>{const scope=await assetScope(db,s,p.spaceID);await documentRow(db,scope,p.documentID);});
+  const file=await readMultipart(req);
+  let result;
+  try{result=await run(req,async(db,s)=>{
    await lockLibrary(db,s.libraryID);const scope=await assetScope(db,s,p.spaceID);await documentRow(db,scope,p.documentID);
-   const file=await readMultipart(req);
-   try{if(file.documentID&&file.documentID!==p.documentID)throw new AccessError(422,'invalid_document_id');return await uploadNativeAsset(db,s,scope,services,q.transferID,{id:q.attachmentID,relativePath:q.relativePath},{...file,documentID:p.documentID},q.replacementBase,q.changedAt);}finally{await file.dispose();}
-  });
+   if(file.documentID&&file.documentID!==p.documentID)throw new AccessError(422,'invalid_document_id');
+   return uploadNativeAsset(db,s,scope,services,q.transferID,{id:q.attachmentID,relativePath:q.relativePath},{...file,documentID:p.documentID},q.replacementBase,q.changedAt);
+  });}finally{await file.dispose();}
   return reply.code(result.status).send('error'in result?{error:{code:result.error,requestId:req.id}}:{data:result.data});
  });
  app.get('/internal/sync/assets',req=>{const q=parse(z.object({after:z.string().max(255).default(''),limit:pageLimit}).strict(),req.query);return run(req,(db,s)=>nativeAssetManifest(db,s,q.after,q.limit));});

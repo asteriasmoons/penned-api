@@ -22,20 +22,46 @@ export async function stageStream(stream:Readable,filename:string,mimeType?:stri
   return {filename:safeFilename(filename),mimeType,documentID,source,sha256:hash.digest('hex'),bytes,dispose};
  }catch(e){await dispose();throw e;}
 }
-export async function readMultipart(request:FastifyRequest):Promise<StagedFile>{
+// Fastify multipart can wait indefinitely for a next part if a client drops
+// the connection before its final boundary. Bound that wait independently of
+// the parser, and abort the temporary file pipeline on disconnect as well.
+function awaitPart<T>(work:Promise<T>,signal:AbortSignal):Promise<T>{
+ return new Promise((resolve,reject)=>{
+  const abort=()=>{signal.removeEventListener('abort',abort);reject(signal.reason);};
+  signal.addEventListener('abort',abort,{once:true});
+  if(signal.aborted)abort();
+  work.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
+ });
+}
+export async function readMultipart(request:FastifyRequest,timeoutMs=120000):Promise<StagedFile>{
  let file:StagedFile|undefined,documentID:string|undefined,revision:string|undefined;
+ const controller=new AbortController(),signal=controller.signal,raw=request.raw;
+ const interrupted=()=>controller.abort(new AccessError(400,'upload_interrupted'));
+ const closed=()=>{if(!raw.complete)interrupted();};
+ const timer=setTimeout(()=>{controller.abort(new AccessError(408,'upload_timeout'));if(!raw.complete)raw.destroy();},timeoutMs);
+ raw.on('aborted',interrupted);raw.on('close',closed);
+ if(raw.aborted)interrupted();
+ let iterator:ReturnType<ReturnType<FastifyRequest['parts']>[typeof Symbol.asyncIterator]>|undefined;
+ let done=false;
  try{
-  for await(const part of request.parts({limits:{files:1,fields:4,parts:5,fileSize:maximumBytes(),fieldSize:4096}})){
+  iterator=request.parts({limits:{files:1,fields:4,parts:5,fileSize:maximumBytes(),fieldSize:4096}})[Symbol.asyncIterator]();
+  while(!done){
+   signal.throwIfAborted();
+   const next=await awaitPart(iterator.next(),signal);
+   if(next.done){done=true;break;}
+   const part=next.value;
    if(part.type==='file'){
     if(file||part.fieldname!=='file')throw new AccessError(422,'invalid_upload_part');
-    file=await stageStream(part.file,part.filename,part.mimetype);
+    file=await stageStream(part.file,part.filename,part.mimetype,undefined,maximumBytes(),signal);
     if(part.file.truncated)throw new AccessError(413,'attachment_too_large');
    }else if(part.fieldname==='documentID'&&typeof part.value==='string'&&documentID===undefined)documentID=part.value;
    else if(part.fieldname==='revision'&&typeof part.value==='string'&&revision===undefined)revision=part.value;
    else throw new AccessError(422,'invalid_upload_field');
   }
+  signal.throwIfAborted();
   if(!file)throw new AccessError(422,'upload_required');return {...file,documentID,revision};
- }catch(e){await file?.dispose();throw e;}
+ }catch(e){await file?.dispose();throw signal.aborted?signal.reason:e;}
+ finally{clearTimeout(timer);raw.off('aborted',interrupted);raw.off('close',closed);if(!done)void iterator?.return?.().catch(()=>{});}
 }
 async function openPublicURL(raw:string,signal:AbortSignal,redirects=0):Promise<{response:IncomingMessage;url:URL}>{
  if(redirects>3)throw new AccessError(422,'too_many_redirects');

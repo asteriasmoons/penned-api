@@ -40,3 +40,41 @@ test('patched image library creates and inspects a real bounded PNG preview',asy
   const meta=await sharp(preview.file.source).metadata();assert.equal(meta.width,1000);assert.equal(meta.height,500);
  }finally{await preview?.file?.dispose();await staged.dispose();}
 });
+
+
+test('migration body streaming never holds the account transaction and reauthenticates before staging',async()=>{
+ process.env.DATABASE_URL='postgres://fixture:fixture@127.0.0.1:1/fixture';
+ process.env.NATIVE_SYNC_ENABLED='true';process.env.NATIVE_MIGRATION_ENABLED='true';
+ const {default:Fastify}=await import('fastify');
+ const {registerMigrationRoutes}=await import('../dist/migration-routes.js');
+ const {Readable}=await import('node:stream');
+ const {createHash}=await import('node:crypto');
+ const app=Fastify({logger:false});let active=0,auth=0,observed=-1;
+ const data=Buffer.from('fixture');const sha256=createHash('sha256').update(data).digest('hex');
+ const manifest=Buffer.from(JSON.stringify({path:'fixture.txt',sha256,bytes:data.length})).toString('base64');
+ const tx=async work=>{active++;try{return await work({query:async sql=>{
+  if(sql.includes('FROM account_sessions')){auth++;return {rowCount:1,rows:[{ownerKey:'apple:fixture',libraryID:'fixture-library',deviceID:'fixture-device',sessionID:'fixture-session'}]};}
+  if(sql.includes('FROM library_migrations'))return {rows:[{kind:'legacy',status:'committed'}]};
+  return {rows:[]};
+ }});}finally{active--;}};
+ app.addHook('preHandler',async req=>{req.parts=async function*(){observed=active;yield {type:'file',fieldname:'file',filename:'fixture.txt',mimetype:'text/plain',file:Readable.from([data])};};});
+ registerMigrationRoutes(app,{},tx);
+ try{
+  const r=await app.inject({method:'POST',url:'/internal/sync/migrations/fixture/assets?manifest='+encodeURIComponent(manifest),headers:{authorization:'Bearer pna_'+'x'.repeat(43)}});
+  assert.equal(r.statusCode,200,r.body);assert.equal(observed,0,'multipart body must not hold account row locks');assert.equal(auth,2,'must revalidate session after reading body');assert.equal(active,0);
+ }finally{await app.close();}
+});
+
+test('disconnected or stalled multipart upload rejects even if the parser never yields',async()=>{
+ const {readMultipart}=await import('../dist/attachment-input.js');
+ const {EventEmitter}=await import('node:events');
+ for(const disconnected of [true,false]){
+  const raw=new EventEmitter();raw.complete=false;raw.aborted=false;raw.destroy=()=>{raw.destroyed=true};
+  const req={raw,parts:()=>({[Symbol.asyncIterator](){return this},next:()=>new Promise(()=>{}),return:async()=>({done:true})})};
+  const work=readMultipart(req,35);
+  const timer=setTimeout(()=>{if(disconnected){raw.aborted=true;raw.emit('aborted');}},5);
+  let watchdog;try{await assert.rejects(Promise.race([work,new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(Error('parser never settled')),250)})]),{code:disconnected?'upload_interrupted':'upload_timeout'});}
+  finally{clearTimeout(timer);clearTimeout(watchdog)}
+  assert.equal(raw.listenerCount('aborted'),0);assert.equal(raw.listenerCount('close'),0);
+ }
+});
