@@ -7,7 +7,7 @@ import {nativeEditClock,setEditClock,archiveIntent} from './conflict-service.js'
 import {migrationTables,decodeMigrationRow,migrationManifest,chooseMigrationVersion,assetSchema,quote,type Manifest,type MigrationRow,type MigrationAsset,type TableDefinition} from './migration-policy.js';
 import {stable} from './api/behavior.js';
 import {validateContent,analyzeContent} from './resource-content.js';
-import {reconcileTags,reconcileNativeTaskBatch} from './resource-indexes.js';
+import {reconcileTags,reconcileNativeTaskBatch,reconcileTaskReferences} from './resource-indexes.js';
 import {assetPaths} from './resource-clone.js';
 import {stylePaths} from './resource-styles.js';
 import type {Bucket} from './attachment-bucket.js';
@@ -23,8 +23,14 @@ async function job(db:PoolClient,s:AccountScope,id:string,kind?:'legacy'|'transa
  if(!j||kind&&j.kind!==kind)throw new AccessError(404,'migration_not_found');
  return j;
 }
+async function requireFirstLegacyMigration(db:PoolClient,s:AccountScope,id:string,kind:string){
+ if(kind!=='legacy')return;
+ const prior=await db.query("SELECT 1 FROM library_migrations WHERE library_id=$1 AND id<>$2 AND kind='legacy' AND status='committed' AND receipt->>'verified'='true' AND receipt->>'status'='applied' LIMIT 1",[s.libraryID,id]);
+ if(prior.rowCount)throw new AccessError(409,'legacy_migration_already_committed');
+}
 export async function beginMigration(db:PoolClient,s:AccountScope,id:string,manifest:Manifest,kind:'legacy'|'transaction'='legacy'){
  await lockLibrary(db,s.libraryID);if(!validID(id))throw new AccessError(422,'migration_invalid_id');
+ await requireFirstLegacyMigration(db,s,id,kind);
  await db.query('INSERT INTO library_migrations(library_id,id,device_id,expected,kind) VALUES($1,$2,$3,$4::jsonb,$5) ON CONFLICT DO NOTHING',[s.libraryID,id,s.deviceID,JSON.stringify(manifest),kind]);
  const j=await job(db,s,id,kind);if(j.kind!==kind||stable(j.expected)!==stable(manifest))throw new AccessError(409,'migration_manifest_changed');
  return {id,status:j.status};
@@ -32,6 +38,7 @@ export async function beginMigration(db:PoolClient,s:AccountScope,id:string,mani
 export async function stageMigrationRows(db:PoolClient,s:AccountScope,id:string,encoded:string[],kind:'legacy'|'transaction'='legacy'){
  await lockLibrary(db,s.libraryID);const j=await job(db,s,id,kind);
  if(j.status==='committed')return {status:'committed'};
+ await requireFirstLegacyMigration(db,s,id,kind);
  for(const base64 of encoded){
   const bytes=Buffer.from(base64,'base64');if(bytes.toString('base64')!==base64)throw new AccessError(422,'migration_invalid_encoding');
   const item=decodeMigrationRow(bytes);
@@ -45,6 +52,7 @@ export async function stageMigrationRows(db:PoolClient,s:AccountScope,id:string,
 }
 export async function stageMigrationAsset(db:PoolClient,s:AccountScope,bucket:Bucket,id:string,encoded:string,file:StagedFile,kind:'legacy'|'transaction'='legacy'){
  await lockLibrary(db,s.libraryID);const j=await job(db,s,id,kind);if(j.status==='committed')return {status:'committed'};
+ await requireFirstLegacyMigration(db,s,id,kind);
  const bytes=Buffer.from(encoded,'base64');if(bytes.toString('base64')!==encoded)throw new AccessError(422,'migration_invalid_encoding');
  let input:unknown;try{input=JSON.parse(bytes.toString('utf8'));}catch{throw new AccessError(422,'migration_invalid_asset');}
  const parsed=assetSchema.safeParse(input);if(!parsed.success)throw new AccessError(422,'migration_invalid_asset');
@@ -102,7 +110,7 @@ async function putRow(db:PoolClient,s:AccountScope,row:MigrationRow,def:TableDef
  await db.query('INSERT INTO '+quote(row.resource)+'('+columns.map(quote).join(',')+') VALUES('+columns.map((_,i)=>'$'+(i+1)).join(',')+') ON CONFLICT('+def.keys.map(quote).join(',')+') '+(assignments.length?'DO UPDATE SET '+assignments.join(','):'DO NOTHING'),args);
 }
 async function archiveRow(db:PoolClient,s:AccountScope,id:string,row:MigrationRow,existing:unknown,reason:string){
- const clock=await nativeEditClock(db,s,id,row.changedAt);
+ const clock=await nativeEditClock(db,s,id,row.baseRevision===undefined||row.baseRevision==='0'?row.changedAt:new Date().toISOString());
  await archiveIntent(db,s,'migration:'+id+':'+sha(row.resource+stable(row.key)),clock,row,existing,reason);
 }
 function referencedPaths(row:MigrationRow){
@@ -175,6 +183,7 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
  await lockLibrary(db,s.libraryID);const j=await job(db,s,id,kind);
  if(stable(j.expected)!==stable(expected))throw new AccessError(409,'migration_manifest_changed');
  if(j.receipt)return j.receipt;
+ await requireFirstLegacyMigration(db,s,id,kind);
  const staged=(await db.query('SELECT record_name AS name,encoded FROM library_migration_rows WHERE library_id=$1 AND migration_id=$2',[s.libraryID,id])).rows;
  const assets=(await db.query('SELECT path AS name,* FROM library_migration_assets WHERE library_id=$1 AND migration_id=$2',[s.libraryID,id])).rows;
  const verified=migrationManifest(staged,assets);
@@ -192,9 +201,12 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
  for(const item of decoded){
   const row=item.row,old=await currentRow(db,s,row,item.definition);
   const ledger=(await db.query('SELECT * FROM sync_records WHERE library_id=$1 AND resource=$2 AND record_key=$3::jsonb',[s.libraryID,row.resource,JSON.stringify(row.key)])).rows[0];
-  const clock=await nativeEditClock(db,s,id,row.changedAt);
+  const clock=await nativeEditClock(db,s,id,row.baseRevision===undefined||row.baseRevision==='0'?row.changedAt:new Date().toISOString());
   // A permanent tombstone is authoritative. Equal timestamps keep committed data.
-  if((bootstrap&&row.resource==='librarySpaceDefaults'&&!row.deleted)||!ledger||chooseMigrationVersion(clock.changedAt,new Date(ledger.changed_at).toISOString(),ledger.deleted)){
+  if(row.baseRevision!==undefined&&j.kind!=='transaction')throw new AccessError(422,'migration_invalid_base');
+  const conditional=row.baseRevision!==undefined;
+  const matches=conditional&&(row.baseRevision==='0'?!ledger:!!ledger&&!ledger.deleted&&String(ledger.revision)===row.baseRevision);
+  if(conditional?matches:((bootstrap&&row.resource==='librarySpaceDefaults'&&!row.deleted)||!ledger||chooseMigrationVersion(clock.changedAt,new Date(ledger.changed_at).toISOString(),ledger.deleted))){
    winners.push(item);
   }else{losers.push(item);await archiveRow(db,s,id,row,ledger??old,'newer_committed_migration_record');}
  }
@@ -217,15 +229,22 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
  for(const item of winners.filter(x=>x.row.deleted).sort((a,b)=>order.indexOf(b.row.resource)-order.indexOf(a.row.resource))){
   const row=item.row,old=await currentRow(db,s,row,item.definition);
   if(!old){
-   await setEditClock(db,await nativeEditClock(db,s,id,row.changedAt),true);
+   await setEditClock(db,await nativeEditClock(db,s,id,row.baseRevision===undefined||row.baseRevision==='0'?row.changedAt:new Date().toISOString()),true);
    await db.query('SELECT sync_emit($1,NULL,$2,$3::jsonb,NULL,true,\'deleted\',NULL,ARRAY[]::text[],true,true)',[s.libraryID,row.resource,JSON.stringify(row.key)]);continue;
   }
-  await setEditClock(db,await nativeEditClock(db,s,id,row.changedAt),true);
+  await setEditClock(db,await nativeEditClock(db,s,id,row.baseRevision===undefined||row.baseRevision==='0'?row.changedAt:new Date().toISOString()),true);
+  if(row.resource==='documents'){
+   const scope={libraryID:s.libraryID,spaceID:old.spaceID};
+   // Derived references must be removed/reassigned while their original
+   // document still exists, so ownership and sync tombstones remain resolvable.
+   await reconcileTaskReferences(db,scope,row.key.id,{type:'doc',content:[]});
+   await reconcileTags(db,scope,row.key.id,{type:'doc',content:[]});
+  }
   await db.query('DELETE FROM '+quote(row.resource)+' WHERE '+predicate(item.definition),keyValues(row,item.definition));
  }
  for(const item of winners.filter(x=>!x.row.deleted&&x.row.resource!=='taskCompletions').sort((a,b)=>order.indexOf(a.row.resource)-order.indexOf(b.row.resource))){
   const row=item.row;
-  await setEditClock(db,await nativeEditClock(db,s,id,row.changedAt),true);
+  await setEditClock(db,await nativeEditClock(db,s,id,row.baseRevision===undefined||row.baseRevision==='0'?row.changedAt:new Date().toISOString()),true);
   if(row.resource==='documents'||row.resource==='templates'||row.resource==='documentSnapshots'){
    const p=row.payload!;const root=validateContent(p.tipTapJSON as NodeJSON,true,{historicalSnapshot:j.kind==='legacy'&&row.resource==='documentSnapshots'});
    if(stable(root)!==stable(p.tipTapJSON))throw new AccessError(422,'migration_content_identity_missing');

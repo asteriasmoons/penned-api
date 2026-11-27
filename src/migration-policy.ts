@@ -5,7 +5,7 @@ import {AccessError} from './auth/authorization.js';
 import {stable} from './api/behavior.js';
 export type TableDefinition={keys:string[];types:Record<string,string>};
 export const migrationTables=JSON.parse(readFileSync(new URL('./migration-schema.json',import.meta.url),'utf8')) as Record<string,TableDefinition>;
-export const rowSchema=z.object({resource:z.string(),key:z.record(z.string(),z.string().min(1).max(256)),changedAt:z.string().datetime({offset:true}),deleted:z.boolean(),payload:z.record(z.string(),z.unknown()).nullable()}).strict();
+export const rowSchema=z.object({resource:z.string(),key:z.record(z.string(),z.string().min(1).max(256)),changedAt:z.string().datetime({offset:true}),deleted:z.boolean(),payload:z.record(z.string(),z.unknown()).nullable(),baseRevision:z.string().regex(/^(0|[1-9][0-9]{0,18})$/).optional()}).strict();
 export type MigrationRow=z.infer<typeof rowSchema>;
 export const manifestSchema=z.object({rows:z.number().int().min(0).max(1000000),assets:z.number().int().min(0).max(1000000),digest:z.string().regex(/^[0-9a-f]{64}$/)}).strict();
 export type Manifest=z.infer<typeof manifestSchema>;

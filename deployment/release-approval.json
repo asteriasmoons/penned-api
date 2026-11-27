@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "native",
-  "releaseID": "penned-legacy-editor-compatibility-2026-11-27",
-  "verifiedAt": "2026-11-27T16:38:04.953760+00:00",
+  "releaseID": "penned-secondary-adoption-2026-11-27",
+  "verifiedAt": "2026-11-27T17:18:19.604337+00:00",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/field-mappings.json": "fde30e72d0bfd672cbd7cd26d1a311fe598912afa4d810b7d669ccf863e8e32c",
@@ -77,10 +77,10 @@
     "src/infrastructure-retention-policy.ts": "d9eff558cfd0c2caef16937c37f33a6a4ba411b698bdf18624060e710de1f4e9",
     "src/infrastructure-sync-maintenance.ts": "76c33454d8a32b830e331212b0d012536cbef6371bd3c78b59284ece540f3bdd",
     "src/infrastructure-worker.ts": "173db3bf8e00b2212b10c8ed5596677677449cd2d53a91cdb1a0ca45d52a4369",
-    "src/migration-policy.ts": "c0eff9df47d88fa17ea922bda5875f54b76b1add1870934edd533e3355795c37",
+    "src/migration-policy.ts": "69a357d36d95502e23cdd36574acd129ba52bdc3061e41aa77fa7c82c276b965",
     "src/migration-routes.ts": "e5b5895cbe5cdc69f9fe40e2f040de3b537a0c9a7e02ed73cf02695c275ac957",
     "src/migration-schema.json": "b0442da2397b8ecbd1636613cd6f4b5b6c3ba94a549b6b789dd99241931590d9",
-    "src/migration-service.ts": "42c883504712e69cf084708487f8126905d6fa6e44ecded5972ead315b56c1ad",
+    "src/migration-service.ts": "69edbe65e55f8d4b53148bc48c94d581916844888d065a23a1fcdc4c7a8690ce",
     "src/resource-clone.ts": "3213643805565a4d0b4ac0ac801a9044221d5b303f2f24888fb52aaf2b7ed345",
     "src/resource-collections.ts": "4f8119854e4707e999bbbacd6e87212864d1da946fc6a4cdf7ac7dc787d86f5d",
     "src/resource-content.ts": "58d2f75797beb8f57ea17cf20ab05fbf46df4d56be49fab0fa24b13d121d9ce0",
@@ -101,7 +101,7 @@
     "src/sync-policy.ts": "5de78cd7a91af0b8caf01d7ceaa6fc7f4809edebcd38a2018b8977837243aa8e",
     "src/sync-purge.ts": "29f41444e326c121492049e930a57d48400b9f567cb6d636e480219fbdce3300",
     "src/sync-routes.ts": "04eaf09341bc815d761f08ac25cb2112330583892d738024e830cbe2c57640dd",
-    "src/sync-service.ts": "1cefba4d5e80906db7d2d9d33b9f8a2f74e71944487f35683e6fe7beb2fcb4f7",
+    "src/sync-service.ts": "9e6ddb6ba11ee615a494c0f28d27d03c97721c1ae2005b8e913224e65455768b",
     "src/sync-transfers.ts": "0e2f34a9569e6c649a17620ffc1534d4f53b4073cb615c9ea94a827cc93df9ef",
     "src/sync-worker.ts": "5847020240dddb93988c681a1a78b14df01acaa77a83f432f404f1fedd99bfca",
     "src/webhook-service.ts": "4c1418332fc898dab1456810df0be50497ee5a376ce9da9f685945f083e34240",
@@ -120,11 +120,11 @@
     "tests/production-migration.test.mjs": "6585d6f6fde7f19bba3a95d53e54e5823f157784a0df62dfab0b70ae67c35191",
     "tests/release-integrity.test.mjs": "b906c34b0963a0674332cc5af72c41fb0120c707eb1dc330150ff74d44b38788",
     "tests/stage12-integration.test.mjs": "c887683b266f6cdf2e1786e967c4ea1539dc52c1e9f6a46b47dd683c656c9cdc",
-    "tests/stage12-migration.test.mjs": "9b69a7e46373e63f3e67c5c434a7fe7f96679e99b86062d05deadb7453ee6480",
+    "tests/stage12-migration.test.mjs": "e9bbcc6e69e4500d237b61dd9683c37f1a5ce055e4f9052fc592780fc6845a51",
     "tests/sync-completion.test.mjs": "d757820cf6e2ef8e274e0a3c874b690d047e5a7d3ea0424ed6688dc798a59dec",
     "tests/sync-database.test.mjs": "cd0458586a329885a778ab7d81fa8de21226227507ec947f0f264a8c310baacc",
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "81 backend tests passed. Legacy hardBreak IDs retained without synthesizing IDs for modern line breaks; duplicate ID exception scoped solely to immutable historical snapshots during legacy migration. Active documents and templates remain strictly validated. No schema migration or feature flag changes."
+  "note": "82 backend tests passed. Account-scoped verified legacy receipt, single legacy commit guard, conditional native row bases, pre-cutover snapshot rejection, shared task references and tags cleaned before document deletion. No database schema or feature flag change."
 }

@@ -115,6 +115,13 @@ test('native task edits reconcile all shared references atomically and preserve 
   await assert.rejects(send(other,[build(docOther,randomUUID(),scheduled,false,times[4],spaceOther)]),{code:'task_scope_mismatch'});
   assert.equal((await db.query('SELECT count(*)::int AS n FROM documents WHERE id=$1',[docOther])).rows[0].n,0);
   assert.equal((await send(a,[build(docA,blockA,reopened,false,times[1]),build(docB,blockB,reopened,false,times[1])])).status,'superseded');
+  const owner=(await db.query('SELECT "documentID" FROM "documentTasks" WHERE id=$1',[taskID])).rows[0].documentID;
+  const survivor=owner===docA?docB:docA;
+  assert.equal((await send(b,[{resource:'documents',key:{id:owner},changedAt:times[4],deleted:true,payload:null}])).status,'applied');
+  assert.equal((await db.query('SELECT "documentID" FROM "documentTasks" WHERE id=$1',[taskID])).rows[0].documentID,survivor);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM "taskCompletions" WHERE "taskID"=$1',[taskID])).rows[0].n,1);
+  assert.equal((await send(a,[{resource:'documents',key:{id:survivor},changedAt:times[5],deleted:true,payload:null}])).status,'applied');
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM "documentTasks" WHERE id=$1',[taskID])).rows[0].n,0);
  }finally{await db.close();}
 });
 
@@ -131,9 +138,15 @@ test('verified legacy cutover is account-wide, not device-local, and excludes na
   assert.equal((await status(a)).legacyMigrationCommitted,false);
   const record=randomUUID();await tx(q=>beginMigration(q,a,record,manifest,'transaction'));await tx(q=>commitMigration(q,a,{},record,manifest,'transaction'));
   assert.equal((await status(b)).legacyMigrationCommitted,false);
-  const legacy=randomUUID();await tx(q=>beginMigration(q,a,legacy,manifest));
+  const legacy=randomUUID(),competing=randomUUID();await tx(q=>beginMigration(q,a,legacy,manifest));await tx(q=>beginMigration(q,b,competing,manifest));
   assert.equal((await status(b)).legacyMigrationCommitted,false);
-  await tx(q=>commitMigration(q,a,{},legacy,manifest));
+  const verified=await tx(q=>commitMigration(q,a,{},legacy,manifest));
+  assert.deepEqual((await status(b)).legacyMigrationReceipt,verified);
+  assert.equal((await status(other)).legacyMigrationReceipt,null);
+  await assert.rejects(tx(q=>beginMigration(q,b,randomUUID(),manifest)),{code:'legacy_migration_already_committed'});
+  await assert.rejects(tx(q=>commitMigration(q,b,{},competing,manifest)),{code:'legacy_migration_already_committed'});
+  await assert.rejects(tx(q=>stageMigrationRows(q,b,competing,[])),{code:'legacy_migration_already_committed'});
+  assert.deepEqual(await tx(q=>commitMigration(q,a,{},legacy,manifest)),verified);
   assert.equal((await status(a)).legacyMigrationCommitted,true);
   assert.equal((await status(b)).legacyMigrationCommitted,true);
   assert.equal((await status(other)).legacyMigrationCommitted,false);
@@ -160,4 +173,27 @@ test('historical snapshot import preserves duplicate IDs without relaxing active
  assert.deepEqual(validateContent(root,true,{historicalSnapshot:true}),root);
  const malformed=structuredClone(root);malformed.content[1].content=[{type:'paragraph',attrs:{id:'nested'}}];
  assert.throws(()=>validateContent(malformed,true,{historicalSnapshot:true}),{code:'invalid_editor_structure'});
+});
+
+
+test('secondary device conditional edits never overwrite a newer cloud record',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const tx=work=>db.transaction(work);
+  const login=async platform=>{const s=await tx(q=>accountLogin(q,{provider:'apple',issuer:'https://appleid.apple.com',subject:'adoption-cas',ownerKey:'apple:adoption-cas',email:null},{platform}));return tx(q=>requireAccount(q,'Bearer '+s.accessToken));};
+  const a=await login('ios'),b=await login('macos'),space=(await db.query('SELECT id FROM spaces WHERE "libraryID"=$1',[a.libraryID])).rows[0].id;
+  const legacy=randomUUID(),empty=migrationManifest([],[]);await tx(q=>beginMigration(q,a,legacy,empty));await tx(q=>commitMigration(q,a,{},legacy,empty));
+  const id=randomUUID();const build=(title,date,baseRevision)=>decodeMigrationRow(Buffer.from(JSON.stringify({resource:'folders',key:{id},changedAt:date,deleted:false,payload:{id,spaceID:space,parentFolderID:null,title,icon:null,iconColorHex:null,createdAt:date,updatedAt:date,sortOrder:0},...(baseRevision===undefined?{}:{baseRevision})})));
+  const send=async(scope,row)=>{const job=randomUUID(),manifest=migrationManifest([row],[]);await tx(q=>beginMigration(q,scope,job,manifest,'transaction'));await tx(q=>stageMigrationRows(q,scope,job,[row.encoded.toString('base64')],'transaction'));return tx(q=>commitMigration(q,scope,{},job,manifest,'transaction'));};
+  const time='2026-01-01T00:00:00.000Z';
+  assert.equal((await send(b,build('new local',time,'0'))).status,'applied');
+  const revision=async()=>String((await db.query("SELECT revision FROM sync_records WHERE library_id=$1 AND resource='folders' AND record_key=jsonb_build_object('id',$2::text)",[a.libraryID,id])).rows[0].revision);
+  const base=await revision();
+  assert.equal((await send(a,build('newer cloud','2026-02-01T00:00:00.000Z'))).status,'applied');
+  assert.equal((await send(b,build('stale offline','2026-03-01T00:00:00.000Z',base))).status,'superseded');
+  assert.equal((await db.query('SELECT title FROM folders WHERE id=$1',[id])).rows[0].title,'newer cloud');
+  assert.equal((await send(b,build('safe offline',time,await revision()))).status,'applied');
+  assert.equal((await db.query('SELECT title FROM folders WHERE id=$1',[id])).rows[0].title,'safe offline');
+ }finally{await db.close();}
 });
