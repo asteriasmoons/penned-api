@@ -1,8 +1,8 @@
 {
   "approved": true,
-  "profile": "account",
-  "releaseID": "penned-stage10-hardened-2026-11-26",
-  "verifiedAt": "2026-11-27T03:33:19.400Z",
+  "profile": "native",
+  "releaseID": "penned-native-sync-2026-11-26",
+  "verifiedAt": "2026-11-27T03:58:07.413Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/field-mappings.json": "fde30e72d0bfd672cbd7cd26d1a311fe598912afa4d810b7d669ccf863e8e32c",
@@ -126,5 +126,5 @@
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "Owner authorized completion of Stage 10. 73 Node 22 tests passed. Finite session lifetime and per-source rate limits verified. Native sync, migration, backups and Connect remain disabled. Genuine provider positive sign-in and Apple grouping remain pending."
+  "note": "Owner authorized consolidated Native Sync completion. Exact 73-test verified inputs. Real Railway migration, S3 bytes, conflict archive and two-device pull/ack rehearsal passed; encrypted initial recovery archive restored into isolated temporary database. Native endpoints and worker jobs enabled; Connect and backup pruning remain disabled. Actual native application cutover and positive provider authentication remain unverified."
 }
