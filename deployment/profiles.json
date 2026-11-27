@@ -62,5 +62,21 @@
     "MONITORING_ENABLED": "false",
     "INFRASTRUCTURE_READY_REQUIRED": "true",
     "BACKUP_PRUNE_ENABLED": "false"
+  },
+  "account": {
+    "ACCOUNT_ENABLED": "true",
+    "NATIVE_SYNC_ENABLED": "false",
+    "NATIVE_MIGRATION_ENABLED": "false",
+    "CONNECT_ENABLED": "false",
+    "CONNECT_DOCS_ENABLED": "false",
+    "CONNECT_PLAYGROUND_ENABLED": "false",
+    "SYNC_WORKER_ENABLED": "false",
+    "ATTACHMENT_CLEANUP_ENABLED": "false",
+    "ASYNC_API_WORKER_ENABLED": "false",
+    "WEBHOOK_WORKER_ENABLED": "false",
+    "BACKUP_ENABLED": "false",
+    "MONITORING_ENABLED": "false",
+    "INFRASTRUCTURE_READY_REQUIRED": "true",
+    "BACKUP_PRUNE_ENABLED": "false"
   }
 }

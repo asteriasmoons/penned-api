@@ -1,7 +1,7 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {resolve} from 'node:path';
+import {realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {checkedRelease} from './release-check.mjs';
 const exec=promisify(execFile);
@@ -14,7 +14,7 @@ export async function waitForSchema(check,{attempts=10,pause=()=>delay(3000)}={}
  }
  throw new Error('Schema not ready after bounded checks',{cause:error});
 }
-if(process.argv[1]&&resolve(process.argv[1])===resolve(fileURLToPath(import.meta.url))){
+if(process.argv[1]&&realpathSync(process.argv[1])===realpathSync(fileURLToPath(import.meta.url))){
  try{
   if(!process.argv.includes('--environment'))throw new Error('Environment release verification required');
   checkedRelease();

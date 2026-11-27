@@ -45,7 +45,7 @@ export default defineRailway((ctx)=>{
   preDeploy:"npm run deploy:check && npm run db:migrate",
   start:"npm run start:backend",
   healthcheck:"/ready",healthcheckTimeout:120,replicas:1,
-  env:{...common,APPLE_CLIENT_ID:preserve(),SUPABASE_URL:preserve(),SUPABASE_PUBLISHABLE_KEY:preserve(),
+  env:{...common,APPLE_CLIENT_ID:preserve(),APPLE_SIGN_IN_AUDIENCES:preserve(),SUPABASE_URL:preserve(),SUPABASE_PUBLISHABLE_KEY:preserve(),
    APP_STORE_ENVIRONMENT:preserve(),APP_STORE_APP_ID:preserve(),APPLE_ROOT_CERTIFICATES_BASE64:preserve(),APP_STORE_PRODUCT_ENTITLEMENTS:preserve(),
    CONNECT_API_ORIGIN:preserve(),CONNECT_DOCS_ORIGIN:preserve(),MONITOR_LOG_INTERVAL_SECONDS:preserve(),MONITOR_SLOW_REQUEST_MS:preserve()}
  });

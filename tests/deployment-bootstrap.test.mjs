@@ -33,7 +33,18 @@ test('bootstrap approval permits only infrastructure readiness, rejects missing 
   save('deployment/release-approval.json',{approved:true,profile:'bootstrap',releaseID:'test-only',verifiedAt:'2026-01-01T00:00:00Z',sha256});
   const ok=run({});assert.equal(ok.status,0,ok.stderr);
   assert.notEqual(run({ACCOUNT_ENABLED:'true'}).status,0);
+  const account=json('deployment/profiles.json').account;
+  save('deployment/release-approval.json',{approved:true,profile:'account',releaseID:'test-account',verifiedAt:'2026-01-01T00:00:00Z',sha256});
+  assert.equal(run(account).status,0);
+  assert.notEqual(run({...account,NATIVE_SYNC_ENABLED:'true'}).status,0);
+  assert.notEqual(run({...account,CONNECT_ENABLED:'true'}).status,0);
   writeFileSync(join(dir,'deployment/railway/Dockerfile.worker'),'tampered');
-  assert.notEqual(run({}).status,0);
+  assert.notEqual(run(account).status,0);
  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('account-only profile enables accounts and strict readiness, never native sync or Connect',()=>{
+ const profile=JSON.parse(readFileSync(join(root,'deployment/profiles.json'),'utf8')).account;
+ assert.ok(profile);
+ assert.deepEqual(Object.entries(profile).filter(([,v])=>v==='true').map(([k])=>k).sort(),['ACCOUNT_ENABLED','INFRASTRUCTURE_READY_REQUIRED']);
 });
