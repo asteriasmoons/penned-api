@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "approved": false,
+  "approved": true,
   "migrations": [
     {
       "file": "0001_initial_schema.sql",
@@ -8,5 +8,5 @@
     }
   ],
   "sourceReviewSHA256": "c96ebb42b5b5c4aae7ee3e48e69f789d60e1999a58931a87f5c9175f37ff909a",
-  "note": "Initial schema candidate prepared; not approved. Execute only through the approved migration runner on a dedicated empty Penned database after verification."
+  "note": "Owner authorized initial infrastructure-only installation after verified PostgreSQL 18.7 rollback rehearsal. No CloudKit import or native feature activation."
 }
