@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "native",
-  "releaseID": "penned-cloud-native-auth-2026-11-27",
-  "verifiedAt": "2026-11-27T14:04:18.823Z",
+  "releaseID": "penned-cloud-verified-rehearsal-2026-11-27",
+  "verifiedAt": "2026-11-27T15:38:35.468Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/field-mappings.json": "fde30e72d0bfd672cbd7cd26d1a311fe598912afa4d810b7d669ccf863e8e32c",
@@ -80,14 +80,14 @@
     "src/migration-policy.ts": "c0eff9df47d88fa17ea922bda5875f54b76b1add1870934edd533e3355795c37",
     "src/migration-routes.ts": "756458877ddda635708cb61301b2e55b77c94c2def314016e0c2f24dd53f5f62",
     "src/migration-schema.json": "b0442da2397b8ecbd1636613cd6f4b5b6c3ba94a549b6b789dd99241931590d9",
-    "src/migration-service.ts": "369e02db4bf53f6486a0935603e00c55185e7b079e53be4cba5896829dfc11b0",
+    "src/migration-service.ts": "593f74c7c26ca864e05e6f7905945c2bf37a389e046ead7c59f9b45b2fdfaeec",
     "src/resource-clone.ts": "3213643805565a4d0b4ac0ac801a9044221d5b303f2f24888fb52aaf2b7ed345",
     "src/resource-collections.ts": "4f8119854e4707e999bbbacd6e87212864d1da946fc6a4cdf7ac7dc787d86f5d",
     "src/resource-content.ts": "91127fee06377e15b19b1750ad0d785575e835ab9a47e9367e8c31170e7fdf45",
     "src/resource-documents.ts": "442d73ae1be0a7c0356dfbae267785bffa451b8bb52ae6420efb7cb5919944c8",
     "src/resource-folders.ts": "086e39d045cf7bb3caae442b5733768607faf4abc3a9b395f973a7aab22b9f12",
     "src/resource-history.ts": "2e100e7cf6805130ca461c68ea2640d1729362050b912da94ed02a6e97ed97a2",
-    "src/resource-indexes.ts": "684e347a73a4bfd10d38e0d70bb2db8b76bd9f3964bf0229ac130debaa2f02f6",
+    "src/resource-indexes.ts": "1ad5b1ef31891168d826cd1800332f564b45a63efaad6adf8209c66c4696ef87",
     "src/resource-recurrence.ts": "237747b0e56a7f87688e69bdf6b0564a70172a772378e48bfdd71860a1c9b380",
     "src/resource-scope.ts": "ff194714ec67ea856c8b129fef1db70847f30ecb68cfe38d3fedf8df06a43a1d",
     "src/resource-search.ts": "5de3bde484f296485b83439c44fe913b2735c275a08da1f271a9a4d058adf9d2",
@@ -101,7 +101,7 @@
     "src/sync-policy.ts": "5de78cd7a91af0b8caf01d7ceaa6fc7f4809edebcd38a2018b8977837243aa8e",
     "src/sync-purge.ts": "29f41444e326c121492049e930a57d48400b9f567cb6d636e480219fbdce3300",
     "src/sync-routes.ts": "17d5053eac7c0e1214d038ad410367a0cc17ef9c475e9715da3878797d775ad5",
-    "src/sync-service.ts": "501b23d5f8b0aed7fd6b4a4fe234aa2b0298da09da88380057e033e1a5eb9637",
+    "src/sync-service.ts": "1cefba4d5e80906db7d2d9d33b9f8a2f74e71944487f35683e6fe7beb2fcb4f7",
     "src/sync-transfers.ts": "0e2f34a9569e6c649a17620ffc1534d4f53b4073cb615c9ea94a827cc93df9ef",
     "src/sync-worker.ts": "5847020240dddb93988c681a1a78b14df01acaa77a83f432f404f1fedd99bfca",
     "src/webhook-service.ts": "4c1418332fc898dab1456810df0be50497ee5a376ce9da9f685945f083e34240",
@@ -120,11 +120,11 @@
     "tests/production-migration.test.mjs": "6585d6f6fde7f19bba3a95d53e54e5823f157784a0df62dfab0b70ae67c35191",
     "tests/release-integrity.test.mjs": "b906c34b0963a0674332cc5af72c41fb0120c707eb1dc330150ff74d44b38788",
     "tests/stage12-integration.test.mjs": "c887683b266f6cdf2e1786e967c4ea1539dc52c1e9f6a46b47dd683c656c9cdc",
-    "tests/stage12-migration.test.mjs": "97a85330f0d6a70e5bb179bd3ce96a7ff16a65338ed8012a9b39c6ce8c1580b2",
+    "tests/stage12-migration.test.mjs": "818a5d168793468a655fbd301b26635c80fc0adbd6b1379bf3c416925ad41b68",
     "tests/sync-completion.test.mjs": "d757820cf6e2ef8e274e0a3c874b690d047e5a7d3ea0424ed6688dc798a59dec",
-    "tests/sync-database.test.mjs": "8deeb850dc09d8e108b5a60eafd22a1951fd4875145570493c547975b3610653",
+    "tests/sync-database.test.mjs": "cd0458586a329885a778ab7d81fa8de21226227507ec947f0f264a8c310baacc",
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "Compatible SHA256 Apple nonce mode for first-party Penned sign-in. All 73 Node 22 tests passed, including strict challenge mode and replay rejection. No changes to schema or flags; no migration initiated."
+  "note": "77 backend tests passed; populated native migration rehearsal, exact payload comparison, attachment bytes, task updates, and account-wide cutover detection verified in isolated fixtures. No schema/flag changes. Native migration remains disabled; older CloudKit clients cannot be remotely retired."
 }

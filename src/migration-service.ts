@@ -7,7 +7,7 @@ import {nativeEditClock,setEditClock,archiveIntent} from './conflict-service.js'
 import {migrationTables,decodeMigrationRow,migrationManifest,chooseMigrationVersion,assetSchema,quote,type Manifest,type MigrationRow,type MigrationAsset,type TableDefinition} from './migration-policy.js';
 import {stable} from './api/behavior.js';
 import {validateContent,analyzeContent} from './resource-content.js';
-import {reconcileTags,reconcileTaskReferences} from './resource-indexes.js';
+import {reconcileTags,reconcileNativeTaskBatch} from './resource-indexes.js';
 import {assetPaths} from './resource-clone.js';
 import {stylePaths} from './resource-styles.js';
 import type {Bucket} from './attachment-bucket.js';
@@ -160,6 +160,16 @@ async function validateGraph(db:PoolClient,s:AccountScope){
  for(const query of invalid)if((await db.query(query,[s.libraryID])).rowCount)throw new AccessError(409,'migration_invalid_relationship');
  await db.query('SET CONSTRAINTS ALL IMMEDIATE');await db.query('SET CONSTRAINTS ALL DEFERRED');
 }
+// Retire only a provably untouched server-created placeholder, never an
+// authored space. The explicitly captured native default wins only here.
+async function untouchedBootstrapSpace(db:PoolClient,s:AccountScope,rows:MigrationRow[],kind:string){
+ if(kind!=='legacy')return null;
+ const desired=rows.find(r=>r.resource==='librarySpaceDefaults'&&!r.deleted)?.payload?.spaceID;
+ if(typeof desired!=='string'||!rows.some(r=>r.resource==='spaces'&&!r.deleted&&r.key.id===desired&&r.payload?.isArchived===false))return null;
+ const bootstrap=(await db.query("SELECT p.id FROM spaces p\n JOIN libraries l ON l.id=p.\"libraryID\" JOIN accounts a ON a.owner_key=l.\"ownerKey\"\n JOIN \"librarySpaceDefaults\" d ON d.\"libraryID\"=l.id AND d.\"spaceID\"=p.id\n WHERE l.id=$1 AND p.title='Personal' AND p.\"spaceDescription\" IS NULL AND p.icon IS NULL\n AND p.\"iconImageData\" IS NULL AND NOT p.\"isArchived\" AND p.\"sortOrder\"=0\n AND p.\"createdAt\"=l.\"createdAt\" AND p.\"updatedAt\"=p.\"createdAt\" AND a.created_at=l.\"createdAt\"\n AND (SELECT count(*) FROM sync_records WHERE library_id=l.id)=2\n AND NOT EXISTS(SELECT 1 FROM sync_records WHERE library_id=l.id AND (revision<>1 OR deleted OR edit_source<>'server' OR resource NOT IN ('spaces','librarySpaceDefaults')))\n AND NOT EXISTS(SELECT 1 FROM sync_device_state WHERE library_id=l.id AND initialized)\n AND NOT EXISTS(SELECT 1 FROM library_migrations WHERE library_id=l.id AND status='committed')",[s.libraryID])).rows[0]?.id;
+ if(!bootstrap||rows.some(r=>r.resource==='spaces'&&r.key.id===bootstrap))return null;
+ return {id:bootstrap,desired};
+}
 export async function migrationStatus(db:PoolClient,s:AccountScope,id:string,kind:'legacy'|'transaction'='legacy'){const j=await job(db,s,id,kind);return {receipt:j.receipt??null,status:j.status};}
 export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket,id:string,expected:Manifest,kind:'legacy'|'transaction'='legacy'){
  await lockLibrary(db,s.libraryID);const j=await job(db,s,id,kind);
@@ -177,13 +187,14 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
  }
  await db.query('SELECT sync_seed_library($1)',[s.libraryID]);
  const decoded=staged.map(x=>decodeMigrationRow(Buffer.from(x.encoded)));
+ const bootstrap=await untouchedBootstrapSpace(db,s,decoded.map(x=>x.row),j.kind);
  const winners:typeof decoded=[],losers:typeof decoded=[];
  for(const item of decoded){
   const row=item.row,old=await currentRow(db,s,row,item.definition);
   const ledger=(await db.query('SELECT * FROM sync_records WHERE library_id=$1 AND resource=$2 AND record_key=$3::jsonb',[s.libraryID,row.resource,JSON.stringify(row.key)])).rows[0];
   const clock=await nativeEditClock(db,s,id,row.changedAt);
   // A permanent tombstone is authoritative. Equal timestamps keep committed data.
-  if(!ledger||chooseMigrationVersion(clock.changedAt,new Date(ledger.changed_at).toISOString(),ledger.deleted)){
+  if((bootstrap&&row.resource==='librarySpaceDefaults'&&!row.deleted)||!ledger||chooseMigrationVersion(clock.changedAt,new Date(ledger.changed_at).toISOString(),ledger.deleted)){
    winners.push(item);
   }else{losers.push(item);await archiveRow(db,s,id,row,ledger??old,'newer_committed_migration_record');}
  }
@@ -231,9 +242,16 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
  // Reconcile authored task/tag state; native task completion rows follow their derived tasks.
  const changedDocuments=winners.filter(x=>x.row.resource==='documents'&&!x.row.deleted).map(x=>x.row.key.id);
  const docs=(await db.query('SELECT d.* FROM documents d JOIN spaces s ON s.id=d."spaceID" WHERE s."libraryID"=$1 AND d.id=ANY($2::text[])',[s.libraryID,changedDocuments])).rows;
- for(const d of docs){const scope={libraryID:s.libraryID,spaceID:d.spaceID};await reconcileTaskReferences(db,scope,d.id,d.tipTapJSON);await reconcileTags(db,scope,d.id,d.tipTapJSON);}
+ await reconcileNativeTaskBatch(db,s.libraryID,docs);
+ for(const d of docs)await reconcileTags(db,{libraryID:s.libraryID,spaceID:d.spaceID},d.id,d.tipTapJSON);
  for(const item of winners.filter(x=>!x.row.deleted&&x.row.resource==='taskCompletions')){
   await setEditClock(db,await nativeEditClock(db,s,id,item.row.changedAt),true);await putRow(db,s,item.row,item.definition);
+ }
+ if(bootstrap){
+  const actual=(await db.query('SELECT "spaceID" FROM "librarySpaceDefaults" WHERE "libraryID"=$1',[s.libraryID])).rows[0]?.spaceID;
+  if(actual!==bootstrap.desired)throw new AccessError(409,'migration_default_not_preserved');
+  await setEditClock(db,await nativeEditClock(db,s,id,new Date().toISOString()));
+  await db.query('DELETE FROM spaces WHERE id=$1 AND "libraryID"=$2',[bootstrap.id,s.libraryID]);
  }
  await ensureAssetAliases(db,s,winners.map(x=>x.row),assets);
  for(const item of losers)await db.query('SELECT sync_pin_conflict_assets($1,$2::jsonb)',[s.libraryID,JSON.stringify(item.row)]);

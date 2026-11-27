@@ -39,3 +39,28 @@ test('transactional capture, snapshot, acknowledgment and scoped feed remain con
   assert.equal((await db.query("SELECT cursor::text FROM sync_heads WHERE library_id='l'")).rows[0].cursor,headBefore);
  }finally{await db.close();}
 });
+
+test('snapshot and change pages preserve numeric order across decimal boundaries',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const run=fn=>db.transaction(fn);
+  await run(async tx=>{
+   await tx.query('INSERT INTO libraries(id,"ownerKey","createdAt") VALUES($1,$2,now())',['numeric-l','numeric-owner']);
+   await tx.query('INSERT INTO accounts(owner_key,purchase_token) VALUES($1,$2)',['numeric-owner',randomUUID()]);
+   await tx.query('INSERT INTO devices(id,owner_key,platform) VALUES($1,$2,$3)',['numeric-device','numeric-owner','ios']);
+   await tx.query('INSERT INTO spaces(id,"libraryID",title,"createdAt","updatedAt") VALUES($1,$2,$3,now(),now())',['numeric-space','numeric-l','Fixture']);
+   for(let i=0;i<26;i++)await tx.query('INSERT INTO folders(id,"spaceID",title,"createdAt","updatedAt") VALUES($1,$2,$3,now(),now())',['folder-'+i,'numeric-space','Folder '+i]);
+  });
+  const s={libraryID:'numeric-l',ownerKey:'numeric-owner',deviceID:'numeric-device',sessionID:'fixture'};
+  const snap=await run(q=>beginSnapshot(q,s));let after='0',ordinals=[];
+  for(;;){const p=await run(q=>snapshotPage(q,s,snap.snapshotID,after,7));ordinals.push(...p.items.map(x=>Number(x.ordinal)));after=p.nextAfter;if(!p.hasMore)break;}
+  assert.deepEqual(ordinals,Array.from({length:Number(snap.itemCount)},(_,i)=>i+1));
+  await run(q=>acknowledgeSnapshot(q,s,snap.snapshotID));
+  await run(async q=>{for(let i=0;i<90;i++)await q.query('UPDATE folders SET title=$2 WHERE id=$1',['folder-'+(i%26),'Edit '+i]);});
+  const page=await run(q=>nativePull(q,s,snap.cursor,500));
+  const cursors=page.transactions.flatMap(t=>t.changes.map(x=>BigInt(x.cursor)));
+  assert.ok(cursors.length>20);assert.ok(cursors.every((x,i)=>i===0||x>cursors[i-1]));
+  await run(q=>acknowledge(q,s,page.nextCursor));
+ }finally{await db.close();}
+});

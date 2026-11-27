@@ -47,3 +47,96 @@ test('migration stages real fixture records and bytes, verifies manifests, and p
   assert.equal((await db.query('SELECT count(*)::int AS n FROM sync_conflict_archive WHERE library_id=$1',[s.libraryID])).rows[0].n,1);
  }finally{await db.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('first legacy migration preserves source spaces and default instead of untouched account bootstrap',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const tx=work=>db.transaction(work);
+  const owner='apple:migrate-default-fixture',subject='migrate-default-fixture';
+  const session=await tx(q=>accountLogin(q,{provider:'apple',issuer:'https://appleid.apple.com',subject,ownerKey:owner,email:null},{platform:'ios'}));
+  const scope=await tx(q=>requireAccount(q,'Bearer '+session.accessToken));
+  const original=(await db.query('SELECT id FROM spaces WHERE "libraryID"=$1',[scope.libraryID])).rows[0].id;
+  const id=randomUUID(),source=randomUUID(),date='2025-01-01T00:00:00.000Z';
+  const rows=[{resource:'spaces',key:{id:source},changedAt:date,deleted:false,payload:{id:source,libraryID:scope.libraryID,title:'Original library',spaceDescription:null,icon:'spaces',iconImageData:null,isArchived:false,createdAt:date,updatedAt:date,sortOrder:0}},{resource:'librarySpaceDefaults',key:{libraryID:scope.libraryID},changedAt:'1970-01-01T00:00:00.000Z',deleted:false,payload:{libraryID:scope.libraryID,spaceID:source}}].map(x=>decodeMigrationRow(Buffer.from(JSON.stringify(x))));
+  const manifest=migrationManifest(rows,[]),bucket={};
+  await tx(q=>beginMigration(q,scope,id,manifest));
+  await tx(q=>stageMigrationRows(q,scope,id,rows.map(x=>x.encoded.toString('base64'))));
+  const receipt=await tx(q=>commitMigration(q,scope,bucket,id,manifest));
+  assert.equal(receipt.verified,true);
+  assert.deepEqual((await db.query('SELECT id FROM spaces WHERE "libraryID"=$1',[scope.libraryID])).rows,[{id:source}]);
+  assert.equal((await db.query('SELECT "spaceID" FROM "librarySpaceDefaults" WHERE "libraryID"=$1',[scope.libraryID])).rows[0].spaceID,source);
+  assert.equal((await db.query('SELECT deleted FROM sync_records WHERE library_id=$1 AND resource=$2 AND record_key=jsonb_build_object($3::text,$4::text)',[scope.libraryID,'spaces','id',original])).rows[0].deleted,true);
+  assert.deepEqual(await tx(q=>commitMigration(q,scope,bucket,id,manifest)),receipt);
+ }finally{await db.close();}
+});
+
+test('native task edits reconcile all shared references atomically and preserve completion history',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const tx=work=>db.transaction(work);
+  const login=async(platform,subject='task-native-fixture')=>{
+   const session=await tx(q=>accountLogin(q,{provider:'apple',issuer:'https://appleid.apple.com',subject,ownerKey:'apple:'+subject,email:null},{platform}));
+   return tx(q=>requireAccount(q,'Bearer '+session.accessToken));
+  };
+  const a=await login('ios'),b=await login('macos'),other=await login('ios','task-other-fixture');
+  const space=(await db.query('SELECT id FROM spaces WHERE "libraryID"=$1',[a.libraryID])).rows[0].id;
+  const spaceOther=(await db.query('SELECT id FROM spaces WHERE "libraryID"=$1',[other.libraryID])).rows[0].id;
+  const taskID=randomUUID(),occurrence=randomUUID(),docA=randomUUID(),docB=randomUUID(),docOther=randomUUID(),blockA=randomUUID(),blockB=randomUUID();
+  const past='2025-01-01T00:00:00.000Z',times=['2025-01-02','2025-01-03','2025-01-04','2025-01-05','2025-01-06','2025-01-07'].map(x=>x+'T00:00:00.000Z');
+  const initial={id:taskID,occurrenceID:occurrence,reminderEnabled:false,history:[]};
+  const build=(id,block,metadata,checked,changedAt,spaceID=space)=>{
+   const root={type:'doc',content:[{type:'taskList',attrs:{id:'list-'+id},content:[{type:'taskItem',attrs:{id:block,checked,crossed:false,trackedTask:metadata},content:[{type:'paragraph',attrs:{id:'p-'+id},content:[{type:'text',text:'Task'}]}]}]}]};
+   return {resource:'documents',key:{id},changedAt,deleted:false,payload:{id,title:'Task document',subtitle:null,icon:null,cover:null,appearanceJSON:null,tipTapJSON:root,plainText:'Task',previewText:'Task',spaceID,folderID:null,parentDocumentID:null,isFavorite:false,isArchived:false,isTrashed:false,trashedAt:null,createdAt:past,updatedAt:changedAt,lastOpenedAt:null,revision:'1',documentSchemaVersion:'1',wordCount:'1',characterCount:'4',estimatedReadingMinutes:'1',sortOrder:0,templateOriginID:null,templateID:null,trashBatchID:null,cardStyleJSON:null,dailyNoteDate:null}};
+  };
+  const send=async(s,rows,kind='transaction')=>{
+   const decoded=rows.map(x=>decodeMigrationRow(Buffer.from(JSON.stringify(x)))),manifest=migrationManifest(decoded,[]),id=randomUUID();
+   await tx(q=>beginMigration(q,s,id,manifest,kind));await tx(q=>stageMigrationRows(q,s,id,decoded.map(x=>x.encoded.toString('base64')),kind));
+   return tx(q=>commitMigration(q,s,{},id,manifest,kind));
+  };
+  const completed={...initial,history:[{id:occurrence,completedAt:1735776000,outcome:'completed'}]};
+  assert.equal((await send(a,[build(docA,blockA,initial,false,past)],'legacy')).status,'applied');
+  const completion={resource:'taskCompletions',key:{id:occurrence},changedAt:times[0],deleted:false,payload:{id:occurrence,taskID,scheduledAt:null,completedAt:1735776000}};
+  assert.equal((await send(a,[build(docA,blockA,completed,true,times[0]),completion])).status,'applied');
+  const reopened={...completed,occurrenceID:randomUUID()};
+  assert.equal((await send(b,[build(docA,blockA,reopened,false,times[1])])).status,'applied');
+  assert.equal((await send(a,[build(docB,blockB,reopened,false,times[2])])).status,'applied');
+  const scheduled={...reopened,scheduledAt:1736121600,reminderEnabled:true};
+  // Incomplete shared edit cannot silently split canonical state.
+  await assert.rejects(send(b,[build(docA,blockA,scheduled,false,times[3])]),{code:'shared_task_update_required'});
+  assert.equal((await db.query('SELECT "metadataJSON" FROM "documentTasks" WHERE id=$1',[taskID])).rows[0].metadataJSON.reminderEnabled,false);
+  assert.equal((await send(b,[build(docA,blockA,scheduled,false,times[3]),build(docB,blockB,scheduled,false,times[3])])).status,'applied');
+  const indexed=(await db.query('SELECT "metadataJSON",checked,"scheduledAt" FROM "documentTasks" WHERE id=$1',[taskID])).rows[0];
+  assert.deepEqual(indexed.metadataJSON,scheduled);assert.equal(indexed.checked,false);assert.equal(indexed.scheduledAt,scheduled.scheduledAt);
+  assert.deepEqual((await db.query('SELECT id,"taskID" FROM "taskCompletions" WHERE "taskID"=$1',[taskID])).rows,[{id:occurrence,taskID}]);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM "documentTaskReferences" WHERE "taskID"=$1',[taskID])).rows[0].n,2);
+  for(const id of [docA,docB])assert.deepEqual((await db.query('SELECT "tipTapJSON" FROM documents WHERE id=$1',[id])).rows[0].tipTapJSON.content[0].content[0].attrs.trackedTask,scheduled);
+  await assert.rejects(send(other,[build(docOther,randomUUID(),scheduled,false,times[4],spaceOther)]),{code:'task_scope_mismatch'});
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM documents WHERE id=$1',[docOther])).rows[0].n,0);
+  assert.equal((await send(a,[build(docA,blockA,reopened,false,times[1]),build(docB,blockB,reopened,false,times[1])])).status,'superseded');
+ }finally{await db.close();}
+});
+
+test('verified legacy cutover is account-wide, not device-local, and excludes native record commits',async()=>{
+ const {syncStatus}=await import('../dist/sync-service.js');
+ const db=new PGlite();
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const tx=work=>db.transaction(work);
+  const login=async(subject,platform)=>{const session=await tx(q=>accountLogin(q,{provider:'apple',issuer:'https://appleid.apple.com',subject,ownerKey:'apple:'+subject,email:null},{platform}));return tx(q=>requireAccount(q,'Bearer '+session.accessToken));};
+  const a=await login('cutover-marker-fixture','ios'),b=await login('cutover-marker-fixture','macos'),other=await login('cutover-marker-other','ios');
+  const status=scope=>tx(q=>syncStatus(q,scope));
+  const manifest=migrationManifest([],[]);
+  assert.equal((await status(a)).legacyMigrationCommitted,false);
+  const record=randomUUID();await tx(q=>beginMigration(q,a,record,manifest,'transaction'));await tx(q=>commitMigration(q,a,{},record,manifest,'transaction'));
+  assert.equal((await status(b)).legacyMigrationCommitted,false);
+  const legacy=randomUUID();await tx(q=>beginMigration(q,a,legacy,manifest));
+  assert.equal((await status(b)).legacyMigrationCommitted,false);
+  await tx(q=>commitMigration(q,a,{},legacy,manifest));
+  assert.equal((await status(a)).legacyMigrationCommitted,true);
+  assert.equal((await status(b)).legacyMigrationCommitted,true);
+  assert.equal((await status(other)).legacyMigrationCommitted,false);
+  assert.equal((await status(await login('cutover-marker-fixture','ios'))).legacyMigrationCommitted,true);
+ }finally{await db.close();}
+});

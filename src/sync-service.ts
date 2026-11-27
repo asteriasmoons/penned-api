@@ -49,7 +49,7 @@ export async function snapshotPage(db:PoolClient,s:AccountScope,id:string,after:
  parseCursor(after);limit(pageSize);
  const snap=await ownedSnapshot(db,s,id);
  if(BigInt(after)>BigInt(snap.delivered_count))throw new AccessError(409,'snapshot_page_not_delivered');
- const rows=(await db.query('SELECT ordinal::text,resource,record_key,revision::text,payload,changed_at,edit_source FROM sync_snapshot_items WHERE snapshot_id=$1 AND ordinal>$2 ORDER BY ordinal LIMIT $3',[id,after,pageSize])).rows;
+ const rows=(await db.query('SELECT ordinal::text,resource,record_key,revision::text,payload,changed_at,edit_source FROM sync_snapshot_items WHERE snapshot_id=$1 AND ordinal>$2 ORDER BY sync_snapshot_items.ordinal LIMIT $3',[id,after,pageSize])).rows;
  const next=rows.at(-1)?.ordinal??after;
  await db.query('UPDATE sync_snapshots SET delivered_count=greatest(delivered_count,$2::bigint) WHERE id=$1',[id,next]);
  return {items:rows,nextAfter:next,hasMore:BigInt(next)<BigInt(snap.item_count),cursor:String(snap.cursor)};
@@ -78,7 +78,7 @@ export async function nativePull(db:PoolClient,s:AccountScope,after:string,pageS
   const edge=(await db.query('SELECT cursor,transaction_id FROM sync_changes WHERE library_id=$1 AND cursor>$2 ORDER BY cursor LIMIT 1 OFFSET $3',[s.libraryID,after,pageSize-1])).rows[0];
   if(edge)boundary=String((await db.query('SELECT max(cursor) AS cursor FROM sync_changes WHERE library_id=$1 AND transaction_id=$2',[s.libraryID,edge.transaction_id])).rows[0].cursor);
  }
- const rows=(await db.query('SELECT cursor::text,transaction_id::text,resource,record_key,revision::text,deleted,payload,changed_at,edit_source FROM sync_changes WHERE library_id=$1 AND cursor>$2 AND cursor<=$3 AND native_visible ORDER BY cursor',[s.libraryID,after,boundary])).rows;
+ const rows=(await db.query('SELECT cursor::text,transaction_id::text,resource,record_key,revision::text,deleted,payload,changed_at,edit_source FROM sync_changes WHERE library_id=$1 AND cursor>$2 AND cursor<=$3 AND native_visible ORDER BY sync_changes.cursor',[s.libraryID,after,boundary])).rows;
  const transactions:{id:string;changes:any[]}[]=[];
  for(const row of rows){let group=transactions.at(-1);if(!group||group.id!==row.transaction_id){group={id:row.transaction_id,changes:[]};transactions.push(group);}group.changes.push(row);}
  await db.query('UPDATE sync_device_state SET delivered_cursor=greatest(delivered_cursor,$3::bigint),updated_at=now() WHERE library_id=$1 AND device_id=$2',[s.libraryID,s.deviceID,boundary]);
@@ -96,7 +96,7 @@ export async function externalChanges(db:PoolClient,s:FeedScope,query:{cursor?:s
  // First request establishes a baseline; historical listing is explicit with a cursor from a prior call.
  if(!query.cursor)return {data:[],nextCursor:encodeCursor(s,h.cursor),hasMore:false};
  const after=decodeCursor(s,query.cursor);assertCursor(after,h);
- const rows=(await db.query('SELECT cursor::text,resource,category,record_key,revision::text,event_kind,created_at FROM sync_changes WHERE library_id=$1 AND (space_id=$2 OR (space_id IS NULL AND category=\'styles\')) AND cursor>$3 AND cursor<=$4 AND category=ANY($5::text[]) AND required_categories<@$5::text[] ORDER BY cursor LIMIT $6',[s.libraryID,s.spaceID,after,h.cursor,categories,query.limit+1])).rows;
+ const rows=(await db.query('SELECT cursor::text,resource,category,record_key,revision::text,event_kind,created_at FROM sync_changes WHERE library_id=$1 AND (space_id=$2 OR (space_id IS NULL AND category=\'styles\')) AND cursor>$3 AND cursor<=$4 AND category=ANY($5::text[]) AND required_categories<@$5::text[] ORDER BY sync_changes.cursor LIMIT $6',[s.libraryID,s.spaceID,after,h.cursor,categories,query.limit+1])).rows;
  const more=rows.length>query.limit,items=rows.slice(0,query.limit),next=more?items.at(-1).cursor:h.cursor;
  return {data:items.map(r=>({id:eventID(s.libraryID,r.cursor),resource:r.resource,category:r.category,key:r.record_key,revision:r.revision,event:r.event_kind,occurredAt:r.created_at})),nextCursor:encodeCursor(s,next),hasMore:more};
 }
@@ -286,7 +286,8 @@ export async function syncStatus(db:PoolClient,s:AccountScope){
  const operations=(await db.query('SELECT mutation_id,status,attempts,last_error,updated_at FROM sync_operation_state WHERE library_id=$1 AND device_id=$2 ORDER BY updated_at DESC LIMIT 100',[s.libraryID,s.deviceID])).rows;
  const transfers=(await db.query('SELECT id,direction,status,attempts,last_error,updated_at FROM sync_asset_transfers WHERE library_id=$1 AND device_id=$2 ORDER BY updated_at DESC LIMIT 100',[s.libraryID,s.deviceID])).rows;
  const errors=(await db.query('SELECT code,created_at FROM sync_device_errors WHERE library_id=$1 AND device_id=$2 ORDER BY id DESC LIMIT 50',[s.libraryID,s.deviceID])).rows;
- return {initialized:st.initialized,paused:st.paused,lastSuccessAt:st.last_success_at,acknowledgedCursor:String(st.acknowledged_cursor),headCursor:h.cursor,snapshotRequired:!st.initialized||BigInt(st.acknowledged_cursor)<BigInt(h.retained_after),preferences:st.preferences,diagnostics:st.diagnostics,operations,transfers,errors};
+ const legacyMigrationCommitted=(await db.query("SELECT EXISTS(SELECT 1 FROM library_migrations WHERE library_id=$1 AND kind='legacy' AND status='committed' AND receipt->>'status'='applied' AND receipt->>'verified'='true') AS committed",[s.libraryID])).rows[0].committed===true;
+ return {legacyMigrationCommitted,initialized:st.initialized,paused:st.paused,lastSuccessAt:st.last_success_at,acknowledgedCursor:String(st.acknowledged_cursor),headCursor:h.cursor,snapshotRequired:!st.initialized||BigInt(st.acknowledged_cursor)<BigInt(h.retained_after),preferences:st.preferences,diagnostics:st.diagnostics,operations,transfers,errors};
 }
 export async function setSyncPreferences(db:PoolClient,s:AccountScope,input:{paused?:boolean;preferences?:Record<string,unknown>;diagnostics?:Record<string,unknown>}){
  await lockLibrary(db,s.libraryID);await state(db,s);
