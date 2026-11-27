@@ -1,0 +1,23 @@
+{
+  "status": "review_only",
+  "deployable": false,
+  "implemented": [
+    "Connection pool",
+    "Transaction lifecycle",
+    "Health and readiness routes",
+    "Structured errors",
+    "Credential redaction",
+    "Scoped document read",
+    "Revision lock",
+    "Deny-by-default API fallback"
+  ],
+  "unresolved": [
+    "All external routes held behind final release registration gate; Stage 6 attachment adapter written; Stage 7 sync and purge adapters written; verification pending",
+    "Native account provider integration verification, rate limits, session lifecycle and entitlement reconciliation",
+    "Final database migration",
+    "Canonical editor validation",
+    "Synchronization and Railway bucket runtime verification",
+    "Resource-level authorization integration",
+    "Dependency and compilation verification"
+  ]
+}

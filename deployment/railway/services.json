@@ -1,0 +1,105 @@
+{
+  "status": "review_only",
+  "deploymentAllowed": false,
+  "stage": 11,
+  "environments": [
+    "production"
+  ],
+  "architecture": "single backend plus separate unified worker",
+  "services": [
+    {
+      "name": "Penned Backend",
+      "kind": "compute",
+      "replicas": 1,
+      "ingress": "custom HTTPS domain pending owner selection"
+    },
+    {
+      "name": "Penned Worker",
+      "kind": "compute",
+      "replicas": 1,
+      "ingress": "private only"
+    },
+    {
+      "name": "Postgres",
+      "kind": "database",
+      "ingress": "private only"
+    },
+    {
+      "name": "Penned Attachments",
+      "kind": "object_storage",
+      "ingress": "authenticated private bucket over HTTPS"
+    },
+    {
+      "name": "Penned Backups",
+      "kind": "object_storage",
+      "ingress": "separate authenticated private backup bucket over HTTPS"
+    }
+  ],
+  "domains": {
+    "api": "api.penned.im",
+    "documentation": null,
+    "ownerApprovalRequired": true,
+    "railwayGeneratedPublicDomain": false,
+    "dnsChanges": false
+  },
+  "repository": {
+    "name": "asteriasmoons/penned-api",
+    "branch": "main",
+    "autodeploy": "GitHub commits after explicitly authorized initial connection",
+    "waitForCI": true,
+    "productionApprovalPerOrdinaryCommit": false
+  },
+  "scaling": {
+    "mode": "manual",
+    "initialReplicasPerComputeService": 1,
+    "defaultConnectionsPerProcess": 5,
+    "cpu": null,
+    "ram": null,
+    "spendLimit": null,
+    "region": null
+  },
+  "backup": {
+    "database": true,
+    "attachments": true,
+    "automaticIntegrityVerification": true,
+    "encrypted": true,
+    "destination": "separate backup bucket",
+    "defaultIntervalHours": 24,
+    "checkIntervalHours": 1,
+    "automaticPruning": false,
+    "retentionDays": 30,
+    "restore": "isolated rehearsal and explicit incident approval"
+  },
+  "monitoring": {
+    "railwayMetrics": true,
+    "structuredApplicationLogs": true,
+    "automaticDependencyAndEndpointHealthChecks": true,
+    "errorTracking": "structured request and worker failure events; external provider unset",
+    "requestPerformance": true,
+    "configurableAlerts": true,
+    "externalUptimeProvider": null,
+    "alertDestination": null,
+    "defaultFailureThreshold": 3,
+    "defaultHealthIntervalSeconds": 60,
+    "defaultAlertCooldownSeconds": 3600
+  },
+  "release": {
+    "syncFirst": true,
+    "initialDeploymentApproval": true,
+    "schemaAndFeatureGates": true,
+    "generatedOutputsAreReviewOnly": true,
+    "deploymentAllowed": false
+  },
+  "verification": "source_written_not_executed",
+  "requiredGates": [
+    "Stage 12 runtime and security verification",
+    "Dependency lockfile and verified build",
+    "Approved initial schema and migration manifest",
+    "Native account, sync, attachment and migration runtime tests",
+    "Successful encrypted backup and isolated restoration rehearsal",
+    "Explicit first deployment authorization, project/repo/branch/region selection",
+    "Owner-selected custom domains and actual provider settings",
+    "Connect-specific separate release approval"
+  ],
+  "railwayPlan": "hobby"
+}

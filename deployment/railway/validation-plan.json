@@ -1,0 +1,19 @@
+{
+  "status": "not_executed",
+  "checks": [
+    "production only; no staging or PR environment",
+    "backend and worker use one replica and private database",
+    "no invented domain or repository",
+    "separate backup credentials never supplied to backend",
+    "native-only flags deny public Connect routes",
+    "registered routes match enabled authorization policies",
+    "schema migration idempotency and serialized application",
+    "CI and pre-deploy refuse unapproved artifact",
+    "worker schema check refuses outdated database",
+    "PostgreSQL readiness and bucket probe",
+    "structured logs exclude body, credential and resource data",
+    "automatic health, worker heartbeat and alert thresholds",
+    "encrypted pg_dump + immutable physical attachment copies hash verification",
+    "isolated recovery rehearsal, provider-owned data and device rebootstrap plan"
+  ]
+}

@@ -1,0 +1,2183 @@
+{
+  "nodes": {
+    "paragraph": {
+      "content": "inline*",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "blockFont": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "plainCalloutRow": {
+      "content": "block*",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "table": {
+      "content": "tableRow*",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "name": {
+          "default": "Table"
+        },
+        "leftOffset": {
+          "default": 0
+        },
+        "stripeColor": {
+          "default": null
+        },
+        "columnless": {
+          "default": false
+        },
+        "rowless": {
+          "default": false
+        },
+        "rowCount": {
+          "default": 0
+        },
+        "columnCount": {
+          "default": 0
+        },
+        "headerRow": {
+          "default": true
+        }
+      }
+    },
+    "tableRow": {
+      "content": "(tableCell | tableHeader)+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "tableCell": {
+      "content": "block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "colspan": {
+          "default": 1
+        },
+        "rowspan": {
+          "default": 1
+        },
+        "colwidth": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "formula": {
+          "default": null
+        },
+        "calculated": {
+          "default": null
+        },
+        "fillColor": {
+          "default": null
+        },
+        "textColor": {
+          "default": null
+        },
+        "font": {
+          "default": null
+        },
+        "bold": {
+          "default": null
+        },
+        "italic": {
+          "default": false
+        },
+        "strike": {
+          "default": false
+        },
+        "code": {
+          "default": false
+        },
+        "align": {
+          "default": "left"
+        },
+        "format": {
+          "default": "text"
+        },
+        "decimals": {
+          "default": 2
+        },
+        "currency": {
+          "default": "USD"
+        }
+      }
+    },
+    "tableHeader": {
+      "content": "block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "colspan": {
+          "default": 1
+        },
+        "rowspan": {
+          "default": 1
+        },
+        "colwidth": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "formula": {
+          "default": null
+        },
+        "calculated": {
+          "default": null
+        },
+        "fillColor": {
+          "default": null
+        },
+        "textColor": {
+          "default": null
+        },
+        "font": {
+          "default": null
+        },
+        "bold": {
+          "default": null
+        },
+        "italic": {
+          "default": false
+        },
+        "strike": {
+          "default": false
+        },
+        "code": {
+          "default": false
+        },
+        "align": {
+          "default": "left"
+        },
+        "format": {
+          "default": "text"
+        },
+        "decimals": {
+          "default": 2
+        },
+        "currency": {
+          "default": "USD"
+        }
+      }
+    },
+    "doc": {
+      "content": "(block | pageBoundary)+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "taskHistoryProjection": {
+          "default": null
+        }
+      }
+    },
+    "caption": {
+      "content": "inline*",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "blockFont": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "moodBar": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "value": {
+          "default": 3
+        },
+        "width": {
+          "default": "full"
+        },
+        "backgroundColor": {
+          "default": "#151518"
+        },
+        "barColor": {
+          "default": "#af72e9"
+        },
+        "borderColor": {
+          "default": "#65606d"
+        },
+        "borderWidth": {
+          "default": 2
+        },
+        "buttonColor": {
+          "default": "#151518"
+        },
+        "buttonBorderColor": {
+          "default": "#ffffff"
+        }
+      }
+    },
+    "countdown": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "width": {
+          "default": "full"
+        },
+        "icon": {
+          "default": "clockwavy"
+        },
+        "imagePath": {
+          "default": null
+        },
+        "originalIconColors": {
+          "default": false
+        },
+        "title": {
+          "default": "Countdown"
+        },
+        "targetDate": {
+          "default": null
+        },
+        "showIcon": {
+          "default": true
+        },
+        "showTitle": {
+          "default": true
+        },
+        "showTargetDate": {
+          "default": true
+        },
+        "showMonths": {
+          "default": true
+        },
+        "showWeeks": {
+          "default": true
+        },
+        "showDays": {
+          "default": true
+        },
+        "showHours": {
+          "default": true
+        },
+        "showMinutes": {
+          "default": true
+        },
+        "completionMessage": {
+          "default": "Time's up!"
+        },
+        "countUp": {
+          "default": false
+        },
+        "backgroundColor": {
+          "default": "#151518"
+        },
+        "borderColor": {
+          "default": "#65606d"
+        },
+        "borderWidth": {
+          "default": 2
+        },
+        "iconColor": {
+          "default": "#c998f5"
+        },
+        "titleColor": {
+          "default": "#ffffff"
+        },
+        "numberColor": {
+          "default": "#ffffff"
+        },
+        "unitLabelColor": {
+          "default": "#c8c4cf"
+        },
+        "tileColor": {
+          "default": "#302a39"
+        }
+      }
+    },
+    "calculator": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "state": {
+          "default": {
+            "entry": "0",
+            "accumulator": null,
+            "operation": null,
+            "waiting": false,
+            "evaluated": false,
+            "calculation": "",
+            "result": "0",
+            "error": "",
+            "repeatOperation": null,
+            "repeatOperand": null
+          }
+        },
+        "width": {
+          "default": "full"
+        },
+        "backgroundColor": {
+          "default": "#151518"
+        },
+        "borderColor": {
+          "default": "#65606d"
+        },
+        "borderWidth": {
+          "default": 2
+        },
+        "cornerRadius": {
+          "default": 8
+        },
+        "displayBackground": {
+          "default": "#09090c"
+        },
+        "displayBorder": {
+          "default": "#45454e"
+        },
+        "displayBorderWidth": {
+          "default": 1
+        },
+        "displayRadius": {
+          "default": 6
+        },
+        "calculationColor": {
+          "default": "#bcbcc8"
+        },
+        "resultColor": {
+          "default": "#ffffff"
+        },
+        "displayFont": {
+          "default": "rounded"
+        },
+        "displayWeight": {
+          "default": 700
+        },
+        "displaySize": {
+          "default": 34
+        },
+        "calculationSize": {
+          "default": 13
+        },
+        "buttonFont": {
+          "default": "rounded"
+        },
+        "buttonWeight": {
+          "default": 600
+        },
+        "buttonSize": {
+          "default": 21
+        },
+        "numberBackground": {
+          "default": "#303039"
+        },
+        "numberBorder": {
+          "default": "#4a4a55"
+        },
+        "numberText": {
+          "default": "#ffffff"
+        },
+        "numberBorderWidth": {
+          "default": 1
+        },
+        "numberRadius": {
+          "default": 6
+        },
+        "operatorBackground": {
+          "default": "#245769"
+        },
+        "operatorBorder": {
+          "default": "#468294"
+        },
+        "operatorText": {
+          "default": "#ffffff"
+        },
+        "operatorBorderWidth": {
+          "default": 1
+        },
+        "operatorRadius": {
+          "default": 6
+        },
+        "functionBackground": {
+          "default": "#41404b"
+        },
+        "functionBorder": {
+          "default": "#62616f"
+        },
+        "functionText": {
+          "default": "#ffffff"
+        },
+        "functionBorderWidth": {
+          "default": 1
+        },
+        "functionRadius": {
+          "default": 6
+        },
+        "equalsBackground": {
+          "default": "#b285e0"
+        },
+        "equalsBorder": {
+          "default": "#d4b2f7"
+        },
+        "equalsText": {
+          "default": "#130c1b"
+        },
+        "equalsBorderWidth": {
+          "default": 1
+        },
+        "equalsRadius": {
+          "default": 6
+        },
+        "copyBackground": {
+          "default": "#202027"
+        },
+        "copyBorder": {
+          "default": "#45454e"
+        },
+        "copyText": {
+          "default": "#d8c4ee"
+        },
+        "soundEnabled": {
+          "default": false
+        },
+        "sound": {
+          "default": "soft"
+        },
+        "volume": {
+          "default": 0.4
+        },
+        "hapticsEnabled": {
+          "default": false
+        }
+      }
+    },
+    "templateComponent": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "definition": {
+          "default": null
+        },
+        "response": {
+          "default": null
+        }
+      }
+    },
+    "attachment": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "file": {
+          "default": null
+        },
+        "displayMode": {
+          "default": "auto"
+        },
+        "widthPercent": {
+          "default": null
+        }
+      }
+    },
+    "inlineTag": {
+      "content": "",
+      "group": "inline",
+      "inline": true,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "name": {
+          "default": ""
+        },
+        "tagID": {
+          "default": null
+        }
+      }
+    },
+    "listGrid": {
+      "content": "listGridRow+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "cardBackground": {
+          "default": "#F2F2F2"
+        },
+        "cardBorder": {
+          "default": "#D1D1D1"
+        },
+        "leftBackground": {
+          "default": "#E4E4E4"
+        },
+        "rightBorder": {
+          "default": "#D1D1D1"
+        },
+        "leftFraction": {
+          "default": 34
+        }
+      }
+    },
+    "listGridRow": {
+      "content": "listGridLabel listGridValue",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "isHeader": {
+          "default": false
+        },
+        "rowStyle": {
+          "default": null
+        }
+      }
+    },
+    "listGridLabel": {
+      "content": "paragraph",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "listGridValue": {
+      "content": "paragraph",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "tabs": {
+      "content": "tabPanel+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "activeTab": {
+          "default": null
+        },
+        "showContainer": {
+          "default": true
+        },
+        "showHeader": {
+          "default": false
+        },
+        "shadow": {
+          "default": false
+        },
+        "dividerVisible": {
+          "default": true
+        },
+        "title": {
+          "default": ""
+        },
+        "subtitle": {
+          "default": ""
+        },
+        "icon": {
+          "default": ""
+        },
+        "tabBarStyle": {
+          "default": "filled"
+        },
+        "alignment": {
+          "default": "leading"
+        },
+        "activeTabBg": {
+          "default": "#3A3A3C"
+        },
+        "activeTabText": {
+          "default": "#FFFFFF"
+        },
+        "inactiveTabBg": {
+          "default": "#1C1C1E"
+        },
+        "inactiveTabText": {
+          "default": "#9A9AA0"
+        },
+        "indicatorColor": {
+          "default": "#7C5CFF"
+        },
+        "containerBg": {
+          "default": "#111113"
+        },
+        "containerBorder": {
+          "default": "#2A2A2E"
+        },
+        "titleColor": {
+          "default": "#FFFFFF"
+        },
+        "subtitleColor": {
+          "default": "#9A9AA0"
+        },
+        "borderWidth": {
+          "default": 1
+        },
+        "cornerRadius": {
+          "default": 16
+        },
+        "padding": {
+          "default": 14
+        },
+        "outerSpacing": {
+          "default": 8
+        },
+        "tabCornerRadius": {
+          "default": 10
+        },
+        "tabSpacing": {
+          "default": 8
+        }
+      }
+    },
+    "tabPanel": {
+      "content": "block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "name": {
+          "default": ""
+        }
+      }
+    },
+    "weekStrip": {
+      "content": "weekDayPanel+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "selectedDate": {
+          "default": null
+        },
+        "title": {
+          "default": "Calendar"
+        },
+        "collapsed": {
+          "default": false
+        },
+        "inactiveTabColor": {
+          "default": "#303137"
+        },
+        "activeTabColor": {
+          "default": "#9276dc"
+        },
+        "navigationColor": {
+          "default": "#7c8b80"
+        },
+        "containerBorderColor": {
+          "default": "#34343b"
+        },
+        "backgroundColor": {
+          "default": "#121316"
+        },
+        "contentTextColor": {
+          "default": "#f7f7fa"
+        },
+        "borderWidth": {
+          "default": 1
+        },
+        "borderThickness": {
+          "default": 1
+        },
+        "cornerRadius": {
+          "default": 18
+        },
+        "fontSize": {
+          "default": 14
+        },
+        "fontWeight": {
+          "default": 700
+        },
+        "firstDayOfWeek": {
+          "default": 0
+        },
+        "selectedDateBehavior": {
+          "default": "remember"
+        },
+        "padding": {
+          "default": 14
+        },
+        "spacing": {
+          "default": 14
+        }
+      }
+    },
+    "linkedCalendarEvent": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "eventID": {
+          "default": ""
+        },
+        "eventIdentity": {
+          "default": null
+        },
+        "title": {
+          "default": ""
+        },
+        "calendarTitle": {
+          "default": ""
+        },
+        "start": {
+          "default": ""
+        },
+        "end": {
+          "default": ""
+        },
+        "isAllDay": {
+          "default": false
+        },
+        "timeZoneID": {
+          "default": null
+        },
+        "available": {
+          "default": true
+        }
+      }
+    },
+    "weekDayPanel": {
+      "content": "block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "date": {
+          "default": null
+        }
+      }
+    },
+    "minimalFields": {
+      "content": "minimalRecord+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "dividerVisible": {
+          "default": true
+        },
+        "showRecordTitles": {
+          "default": true
+        },
+        "labelUppercase": {
+          "default": true
+        },
+        "accentColor": {
+          "default": "#7C5CFF"
+        },
+        "titleColor": {
+          "default": "#FFFFFF"
+        },
+        "labelColor": {
+          "default": "#B98CFF"
+        },
+        "valueColor": {
+          "default": "#E4E4EA"
+        },
+        "dividerColor": {
+          "default": "#2A2A2E"
+        },
+        "accentWidth": {
+          "default": 3
+        },
+        "titleSize": {
+          "default": 20
+        },
+        "labelSize": {
+          "default": 12
+        },
+        "valueSize": {
+          "default": 15
+        },
+        "fieldSpacing": {
+          "default": 12
+        },
+        "recordSpacing": {
+          "default": 18
+        },
+        "outerSpacing": {
+          "default": 8
+        }
+      }
+    },
+    "minimalRecord": {
+      "content": "minimalRecordTitle minimalField*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "collapsed": {
+          "default": false
+        }
+      }
+    },
+    "minimalRecordTitle": {
+      "content": "inline*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "minimalField": {
+      "content": "minimalFieldLabel minimalFieldValue",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "minimalFieldLabel": {
+      "content": "inline*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "minimalFieldValue": {
+      "content": "block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "informationCard": {
+      "content": "informationCardTitle informationCardDescription informationCardBody",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "collapsed": {
+          "default": false
+        },
+        "backgroundColor": {
+          "default": "#202024"
+        },
+        "borderColor": {
+          "default": "#393940"
+        },
+        "dividerColor": {
+          "default": "#393940"
+        },
+        "titleColor": {
+          "default": "#FFFFFF"
+        },
+        "textColor": {
+          "default": "#E4E4EA"
+        },
+        "cornerRadius": {
+          "default": 16
+        },
+        "padding": {
+          "default": 16
+        },
+        "borderThickness": {
+          "default": 1
+        },
+        "showBorder": {
+          "default": true
+        },
+        "showLabels": {
+          "default": true
+        },
+        "collapsible": {
+          "default": false
+        },
+        "hideTitle": {
+          "default": false
+        },
+        "hideDescription": {
+          "default": false
+        },
+        "hideDivider": {
+          "default": false
+        }
+      }
+    },
+    "informationCardTitle": {
+      "content": "inline*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "informationCardDescription": {
+      "content": "inline*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "informationCardLabel": {
+      "content": "inline*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "informationCardBody": {
+      "content": "informationCardLabel? block+",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        }
+      }
+    },
+    "richLink": {
+      "content": "inline*",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "blockFont": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "href": {
+          "default": ""
+        },
+        "layout": {
+          "default": "regular"
+        },
+        "metadata": {
+          "default": null
+        },
+        "sourceType": {
+          "default": "paragraph"
+        },
+        "sourceLevel": {
+          "default": null
+        }
+      }
+    },
+    "bulletList": {
+      "content": "listItem+",
+      "group": "block list",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "hardBreak": {
+      "content": "",
+      "group": "inline",
+      "inline": true,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        }
+      }
+    },
+    "orderedList": {
+      "content": "listItem+",
+      "group": "block list",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "start": {
+          "default": 1
+        },
+        "type": {
+          "default": null
+        }
+      }
+    },
+    "text": {
+      "content": "",
+      "group": "inline",
+      "inline": true,
+      "atom": true,
+      "marks": null,
+      "attrs": {}
+    },
+    "heading": {
+      "content": "inline*",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "blockFont": {
+          "default": null
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "level": {
+          "default": 1
+        },
+        "label": {
+          "default": null
+        }
+      }
+    },
+    "listItem": {
+      "content": "(paragraph | heading | caption) block*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "codeBlock": {
+      "content": "text*",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": "",
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "language": {
+          "default": null
+        },
+        "theme": {
+          "default": "auto"
+        }
+      }
+    },
+    "taskList": {
+      "content": "taskItem+",
+      "group": "block list",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "taskItem": {
+      "content": "paragraph block*",
+      "group": "",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "checked": {
+          "default": false
+        },
+        "trackedTask": {
+          "default": null
+        },
+        "crossed": {
+          "default": false
+        }
+      }
+    },
+    "gridCard": {
+      "content": "block+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "icon": {
+          "default": "sparkle"
+        },
+        "iconColor": {
+          "default": "#ffffff"
+        },
+        "backgroundColor": {
+          "default": "#302d36"
+        },
+        "titleColor": {
+          "default": null
+        },
+        "textColor": {
+          "default": null
+        },
+        "title": {
+          "default": ""
+        },
+        "alignment": {
+          "default": "left"
+        },
+        "width": {
+          "default": "full"
+        },
+        "height": {
+          "default": 100
+        }
+      }
+    },
+    "iconCallout": {
+      "content": "block+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "icon": {
+          "default": "sparkle"
+        },
+        "iconColor": {
+          "default": "#ffffff"
+        },
+        "backgroundColor": {
+          "default": "#302d36"
+        },
+        "imagePath": {
+          "default": null
+        },
+        "textColor": {
+          "default": null
+        },
+        "imageTint": {
+          "default": null
+        },
+        "title": {
+          "default": ""
+        },
+        "titleColor": {
+          "default": null
+        },
+        "collapsible": {
+          "default": false
+        },
+        "collapsed": {
+          "default": false
+        },
+        "collapseColor": {
+          "default": null
+        }
+      }
+    },
+    "plainCallout": {
+      "content": "block+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "widthPercent": {
+          "default": null
+        },
+        "textColor": {
+          "default": null
+        },
+        "minimumHeight": {
+          "default": null
+        },
+        "clipSource": {
+          "default": null
+        },
+        "color": {
+          "default": "#ffffff"
+        }
+      }
+    },
+    "blockquote": {
+      "content": "block+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "color": {
+          "default": "#ffffff"
+        }
+      }
+    },
+    "divider": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "style": {
+          "default": "thinLine"
+        },
+        "color": {
+          "default": null
+        },
+        "tapeSize": {
+          "default": null
+        },
+        "imagePath": {
+          "default": null
+        },
+        "remotePhoto": {
+          "default": null
+        }
+      }
+    },
+    "pageBreak": {
+      "content": "",
+      "group": "pageBoundary",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        }
+      }
+    },
+    "toggleItem": {
+      "content": "block+",
+      "group": "block",
+      "inline": false,
+      "atom": false,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "open": {
+          "default": true
+        }
+      }
+    },
+    "inlineProperty": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "property": {
+          "default": {
+            "kind": "text",
+            "name": "",
+            "value": "",
+            "checked": false,
+            "options": [],
+            "selectedOptionIDs": [],
+            "placeholder": "",
+            "prefix": "",
+            "suffix": "",
+            "minimum": "",
+            "maximum": "",
+            "step": "",
+            "includeTime": false,
+            "urlLabel": ""
+          }
+        }
+      }
+    },
+    "pageReference": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "documentID": {
+          "default": ""
+        }
+      }
+    },
+    "collection": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "collectionID": {
+          "default": ""
+        },
+        "documentID": {
+          "default": ""
+        }
+      }
+    }
+  },
+  "marks": {
+    "link": {
+      "group": "",
+      "excludes": null,
+      "attrs": {
+        "pennedPreview": {
+          "default": null
+        },
+        "href": {
+          "default": null
+        },
+        "target": {
+          "default": "_blank"
+        },
+        "rel": {
+          "default": "noopener noreferrer nofollow"
+        },
+        "class": {
+          "default": null
+        },
+        "title": {
+          "default": null
+        }
+      }
+    },
+    "bold": {
+      "group": "",
+      "excludes": null,
+      "attrs": {}
+    },
+    "italic": {
+      "group": "",
+      "excludes": null,
+      "attrs": {}
+    },
+    "strike": {
+      "group": "",
+      "excludes": null,
+      "attrs": {}
+    },
+    "underline": {
+      "group": "",
+      "excludes": null,
+      "attrs": {}
+    },
+    "code": {
+      "group": "",
+      "excludes": "",
+      "attrs": {}
+    },
+    "textStyle": {
+      "group": "",
+      "excludes": null,
+      "attrs": {
+        "color": {
+          "default": null
+        },
+        "gradient": {
+          "default": null
+        }
+      }
+    }
+  },
+  "topNode": "doc",
+  "bundleSHA256": "75e3950f0729f24b3042e1c0f506b713da3f471afc515af0176413b1c51ac52f",
+  "shippingBundleSHA256": "75e3950f0729f24b3042e1c0f506b713da3f471afc515af0176413b1c51ac52f"
+}

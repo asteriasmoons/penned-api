@@ -1,0 +1,1112 @@
+[
+  {
+    "operationId": "get_v1_daily_notes_settings",
+    "method": "GET",
+    "url": "/v1/daily-notes/settings",
+    "handler": "get_v1_daily_notes_settings",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "put_v1_daily_notes_settings",
+    "method": "PUT",
+    "url": "/v1/daily-notes/settings",
+    "handler": "put_v1_daily_notes_settings",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_templates_categories",
+    "method": "GET",
+    "url": "/v1/templates/categories",
+    "handler": "get_v1_templates_categories",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_capabilities",
+    "method": "GET",
+    "url": "/v1/capabilities",
+    "handler": "get_v1_capabilities",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_attachments",
+    "method": "GET",
+    "url": "/v1/attachments",
+    "handler": "get_v1_attachments",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_attachments",
+    "method": "POST",
+    "url": "/v1/attachments",
+    "handler": "post_v1_attachments",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections",
+    "method": "GET",
+    "url": "/v1/collections",
+    "handler": "get_v1_collections",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_collections",
+    "method": "POST",
+    "url": "/v1/collections",
+    "handler": "post_v1_collections",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_daily_notes",
+    "method": "GET",
+    "url": "/v1/daily-notes",
+    "handler": "get_v1_daily_notes",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_ids_resolve",
+    "method": "GET",
+    "url": "/v1/ids/resolve",
+    "handler": "get_v1_ids_resolve",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents",
+    "method": "GET",
+    "url": "/v1/documents",
+    "handler": "get_v1_documents",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents",
+    "method": "POST",
+    "url": "/v1/documents",
+    "handler": "post_v1_documents",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_templates",
+    "method": "GET",
+    "url": "/v1/templates",
+    "handler": "get_v1_templates",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_templates",
+    "method": "POST",
+    "url": "/v1/templates",
+    "handler": "post_v1_templates",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_webhooks",
+    "method": "GET",
+    "url": "/v1/webhooks",
+    "handler": "get_v1_webhooks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_webhooks",
+    "method": "POST",
+    "url": "/v1/webhooks",
+    "handler": "post_v1_webhooks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_changes",
+    "method": "GET",
+    "url": "/v1/changes",
+    "handler": "get_v1_changes",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_folders",
+    "method": "GET",
+    "url": "/v1/folders",
+    "handler": "get_v1_folders",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_folders",
+    "method": "POST",
+    "url": "/v1/folders",
+    "handler": "post_v1_folders",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_search",
+    "method": "GET",
+    "url": "/v1/search",
+    "handler": "get_v1_search",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_styles",
+    "method": "GET",
+    "url": "/v1/styles",
+    "handler": "get_v1_styles",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_styles",
+    "method": "POST",
+    "url": "/v1/styles",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_space",
+    "method": "GET",
+    "url": "/v1/space",
+    "handler": "get_v1_space",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tasks",
+    "method": "GET",
+    "url": "/v1/tasks",
+    "handler": "get_v1_tasks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_tasks",
+    "method": "POST",
+    "url": "/v1/tasks",
+    "handler": "post_v1_tasks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tags",
+    "method": "GET",
+    "url": "/v1/tags",
+    "handler": "get_v1_tags",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_me",
+    "method": "GET",
+    "url": "/v1/me",
+    "handler": "get_v1_me",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_documentId_blocks_batch",
+    "method": "POST",
+    "url": "/v1/documents/:documentId/blocks/batch",
+    "handler": "post_v1_documents_documentId_blocks_batch",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_documentId_blocks_tree",
+    "method": "GET",
+    "url": "/v1/documents/:documentId/blocks/tree",
+    "handler": "get_v1_documents_documentId_blocks_tree",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_documentId_blocks",
+    "method": "GET",
+    "url": "/v1/documents/:documentId/blocks",
+    "handler": "get_v1_documents_documentId_blocks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_documentId_blocks",
+    "method": "POST",
+    "url": "/v1/documents/:documentId/blocks",
+    "handler": "post_v1_documents_documentId_blocks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_attachments_id_thumbnail",
+    "method": "GET",
+    "url": "/v1/attachments/:id/thumbnail",
+    "handler": "get_v1_attachments_id_thumbnail",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_attachments",
+    "method": "GET",
+    "url": "/v1/documents/:id/attachments",
+    "handler": "get_v1_documents_id_attachments",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_attachments",
+    "method": "POST",
+    "url": "/v1/documents/:id/attachments",
+    "handler": "post_v1_documents_id_attachments",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_documents_id_publication",
+    "method": "DELETE",
+    "url": "/v1/documents/:id/publication",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_publication",
+    "method": "GET",
+    "url": "/v1/documents/:id/publication",
+    "handler": "get_v1_documents_id_publication",
+    "register": false,
+    "status": "dependency_pending",
+    "dependency": "existing Supabase publishing authority bridge",
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_publication",
+    "method": "POST",
+    "url": "/v1/documents/:id/publication",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_templates_id_instantiate",
+    "method": "POST",
+    "url": "/v1/templates/:id/instantiate",
+    "handler": "post_v1_templates_id_instantiate",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "Railway template asset copy written; verification pending"
+  },
+  {
+    "operationId": "get_v1_attachments_id_content",
+    "method": "GET",
+    "url": "/v1/attachments/:id/content",
+    "handler": "get_v1_attachments_id_content",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_entries",
+    "method": "GET",
+    "url": "/v1/collections/:id/entries",
+    "handler": "get_v1_collections_id_entries",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_collections_id_entries",
+    "method": "POST",
+    "url": "/v1/collections/:id/entries",
+    "handler": "post_v1_collections_id_entries",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_backlinks",
+    "method": "GET",
+    "url": "/v1/documents/:id/backlinks",
+    "handler": "get_v1_documents_id_backlinks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_duplicate",
+    "method": "POST",
+    "url": "/v1/documents/:id/duplicate",
+    "handler": "post_v1_documents_id_duplicate",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "Railway asset copy written; verification pending"
+  },
+  {
+    "operationId": "get_v1_documents_id_revisions",
+    "method": "GET",
+    "url": "/v1/documents/:id/revisions",
+    "handler": "get_v1_documents_id_revisions",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_templates_id_save_copy",
+    "method": "POST",
+    "url": "/v1/templates/:id/save-copy",
+    "handler": "post_v1_templates_id_save_copy",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "Railway asset copy written; official gallery bridge pending"
+  },
+  {
+    "operationId": "get_v1_webhooks_id_deliveries",
+    "method": "GET",
+    "url": "/v1/webhooks/:id/deliveries",
+    "handler": "get_v1_webhooks_id_deliveries",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_fields",
+    "method": "GET",
+    "url": "/v1/collections/:id/fields",
+    "handler": "get_v1_collections_id_fields",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_collections_id_fields",
+    "method": "POST",
+    "url": "/v1/collections/:id/fields",
+    "handler": "post_v1_collections_id_fields",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_views",
+    "method": "GET",
+    "url": "/v1/collections/:id/views",
+    "handler": "get_v1_collections_id_views",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_collections_id_views",
+    "method": "POST",
+    "url": "/v1/collections/:id/views",
+    "handler": "post_v1_collections_id_views",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_restore",
+    "method": "POST",
+    "url": "/v1/documents/:id/restore",
+    "handler": "post_v1_documents_id_restore",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tasks_id_occurrences",
+    "method": "GET",
+    "url": "/v1/tasks/:id/occurrences",
+    "handler": "get_v1_tasks_id_occurrences",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_folders_id_children",
+    "method": "GET",
+    "url": "/v1/folders/:id/children",
+    "handler": "get_v1_folders_id_children",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_templates_id_blocks",
+    "method": "GET",
+    "url": "/v1/templates/:id/blocks",
+    "handler": "get_v1_templates_id_blocks",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_links",
+    "method": "GET",
+    "url": "/v1/documents/:id/links",
+    "handler": "get_v1_documents_id_links",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_move",
+    "method": "POST",
+    "url": "/v1/documents/:id/move",
+    "handler": "post_v1_documents_id_move",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_tree",
+    "method": "GET",
+    "url": "/v1/documents/:id/tree",
+    "handler": "get_v1_documents_id_tree",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tags_name_matches",
+    "method": "GET",
+    "url": "/v1/tags/:name/matches",
+    "handler": "get_v1_tags_name_matches",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_tasks_id_complete",
+    "method": "POST",
+    "url": "/v1/tasks/:id/complete",
+    "handler": "post_v1_tasks_id_complete",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_templates_id_tree",
+    "method": "GET",
+    "url": "/v1/templates/:id/tree",
+    "handler": "get_v1_templates_id_tree",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_daily_notes_date",
+    "method": "DELETE",
+    "url": "/v1/daily-notes/:date",
+    "handler": "delete_v1_daily_notes_date",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_daily_notes_date",
+    "method": "GET",
+    "url": "/v1/daily-notes/:date",
+    "handler": "get_v1_daily_notes_date",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_daily_notes_date",
+    "method": "PATCH",
+    "url": "/v1/daily-notes/:date",
+    "handler": "patch_v1_daily_notes_date",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "put_v1_daily_notes_date",
+    "method": "PUT",
+    "url": "/v1/daily-notes/:date",
+    "handler": "put_v1_daily_notes_date",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "Railway template asset copy written; verification pending"
+  },
+  {
+    "operationId": "get_v1_styles_id_assets",
+    "method": "GET",
+    "url": "/v1/styles/:id/assets",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_folders_id_move",
+    "method": "POST",
+    "url": "/v1/folders/:id/move",
+    "handler": "post_v1_folders_id_move",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_styles_id_apply",
+    "method": "POST",
+    "url": "/v1/styles/:id/apply",
+    "handler": "post_v1_styles_id_apply",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "Railway style asset copy written; verification pending"
+  },
+  {
+    "operationId": "post_v1_tasks_id_reopen",
+    "method": "POST",
+    "url": "/v1/tasks/:id/reopen",
+    "handler": "post_v1_tasks_id_reopen",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tasks_id_source",
+    "method": "GET",
+    "url": "/v1/tasks/:id/source",
+    "handler": "get_v1_tasks_id_source",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_attachments_id",
+    "method": "DELETE",
+    "url": "/v1/attachments/:id",
+    "handler": "delete_v1_attachments_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_attachments_id",
+    "method": "GET",
+    "url": "/v1/attachments/:id",
+    "handler": "get_v1_attachments_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_attachments_id",
+    "method": "PATCH",
+    "url": "/v1/attachments/:id",
+    "handler": "patch_v1_attachments_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_collections_id",
+    "method": "DELETE",
+    "url": "/v1/collections/:id",
+    "handler": "delete_v1_collections_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id",
+    "method": "GET",
+    "url": "/v1/collections/:id",
+    "handler": "get_v1_collections_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_collections_id",
+    "method": "PATCH",
+    "url": "/v1/collections/:id",
+    "handler": "patch_v1_collections_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_operations_id",
+    "method": "GET",
+    "url": "/v1/operations/:id",
+    "handler": "operationReceipt",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_tasks_id_skip",
+    "method": "POST",
+    "url": "/v1/tasks/:id/skip",
+    "handler": "post_v1_tasks_id_skip",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_documents_id",
+    "method": "DELETE",
+    "url": "/v1/documents/:id",
+    "handler": "delete_v1_documents_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": "transactional purge and tombstone source written; verification pending"
+  },
+  {
+    "operationId": "get_v1_documents_id",
+    "method": "GET",
+    "url": "/v1/documents/:id",
+    "handler": "get_v1_documents_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_documents_id",
+    "method": "PATCH",
+    "url": "/v1/documents/:id",
+    "handler": "patch_v1_documents_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_templates_id",
+    "method": "DELETE",
+    "url": "/v1/templates/:id",
+    "handler": "delete_v1_templates_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_templates_id",
+    "method": "GET",
+    "url": "/v1/templates/:id",
+    "handler": "get_v1_templates_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_templates_id",
+    "method": "PATCH",
+    "url": "/v1/templates/:id",
+    "handler": "patch_v1_templates_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_webhooks_id",
+    "method": "DELETE",
+    "url": "/v1/webhooks/:id",
+    "handler": "delete_v1_webhooks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_webhooks_id",
+    "method": "GET",
+    "url": "/v1/webhooks/:id",
+    "handler": "get_v1_webhooks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_webhooks_id",
+    "method": "PATCH",
+    "url": "/v1/webhooks/:id",
+    "handler": "patch_v1_webhooks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_folders_id",
+    "method": "DELETE",
+    "url": "/v1/folders/:id",
+    "handler": "delete_v1_folders_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_folders_id",
+    "method": "GET",
+    "url": "/v1/folders/:id",
+    "handler": "get_v1_folders_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_folders_id",
+    "method": "PATCH",
+    "url": "/v1/folders/:id",
+    "handler": "patch_v1_folders_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_styles_id",
+    "method": "DELETE",
+    "url": "/v1/styles/:id",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_styles_id",
+    "method": "GET",
+    "url": "/v1/styles/:id",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_styles_id",
+    "method": "PATCH",
+    "url": "/v1/styles/:id",
+    "handler": null,
+    "register": false,
+    "status": "native_only",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_tasks_id",
+    "method": "DELETE",
+    "url": "/v1/tasks/:id",
+    "handler": "delete_v1_tasks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_tasks_id",
+    "method": "GET",
+    "url": "/v1/tasks/:id",
+    "handler": "get_v1_tasks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_tasks_id",
+    "method": "PATCH",
+    "url": "/v1/tasks/:id",
+    "handler": "patch_v1_tasks_id",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_id_revisions_revisionId_restore",
+    "method": "POST",
+    "url": "/v1/documents/:id/revisions/:revisionId/restore",
+    "handler": "post_v1_documents_id_revisions_revisionId_restore",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_documents_documentId_blocks_blockId_move",
+    "method": "POST",
+    "url": "/v1/documents/:documentId/blocks/:blockId/move",
+    "handler": "post_v1_documents_documentId_blocks_blockId_move",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "post_v1_webhooks_id_deliveries_deliveryId_retry",
+    "method": "POST",
+    "url": "/v1/webhooks/:id/deliveries/:deliveryId/retry",
+    "handler": "post_v1_webhooks_id_deliveries_deliveryId_retry",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_documents_documentId_blocks_blockId",
+    "method": "DELETE",
+    "url": "/v1/documents/:documentId/blocks/:blockId",
+    "handler": "delete_v1_documents_documentId_blocks_blockId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_documentId_blocks_blockId",
+    "method": "GET",
+    "url": "/v1/documents/:documentId/blocks/:blockId",
+    "handler": "get_v1_documents_documentId_blocks_blockId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_documents_documentId_blocks_blockId",
+    "method": "PATCH",
+    "url": "/v1/documents/:documentId/blocks/:blockId",
+    "handler": "patch_v1_documents_documentId_blocks_blockId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_documents_id_revisions_revisionId",
+    "method": "GET",
+    "url": "/v1/documents/:id/revisions/:revisionId",
+    "handler": "get_v1_documents_id_revisions_revisionId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_collections_id_entries_itemId",
+    "method": "DELETE",
+    "url": "/v1/collections/:id/entries/:itemId",
+    "handler": "delete_v1_collections_id_entries_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_entries_itemId",
+    "method": "GET",
+    "url": "/v1/collections/:id/entries/:itemId",
+    "handler": "get_v1_collections_id_entries_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_collections_id_entries_itemId",
+    "method": "PATCH",
+    "url": "/v1/collections/:id/entries/:itemId",
+    "handler": "patch_v1_collections_id_entries_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_collections_id_fields_itemId",
+    "method": "DELETE",
+    "url": "/v1/collections/:id/fields/:itemId",
+    "handler": "delete_v1_collections_id_fields_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_fields_itemId",
+    "method": "GET",
+    "url": "/v1/collections/:id/fields/:itemId",
+    "handler": "get_v1_collections_id_fields_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_collections_id_fields_itemId",
+    "method": "PATCH",
+    "url": "/v1/collections/:id/fields/:itemId",
+    "handler": "patch_v1_collections_id_fields_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "delete_v1_collections_id_views_itemId",
+    "method": "DELETE",
+    "url": "/v1/collections/:id/views/:itemId",
+    "handler": "delete_v1_collections_id_views_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "get_v1_collections_id_views_itemId",
+    "method": "GET",
+    "url": "/v1/collections/:id/views/:itemId",
+    "handler": "get_v1_collections_id_views_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  },
+  {
+    "operationId": "patch_v1_collections_id_views_itemId",
+    "method": "PATCH",
+    "url": "/v1/collections/:id/views/:itemId",
+    "handler": "patch_v1_collections_id_views_itemId",
+    "register": false,
+    "status": "handler_written_review_required",
+    "dependency": null,
+    "conditionalDependency": null
+  }
+]

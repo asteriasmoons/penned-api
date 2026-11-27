@@ -1,0 +1,1165 @@
+{
+  "status": "draft_not_deployable",
+  "tables": {
+    "libraries": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "ownerKey": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "cloudAccountID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "syncEnabled": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": "true"
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "spaces": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "libraryID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "title": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceDescription": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "icon": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "iconImageData": {
+          "type": "bytea",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "isArchived": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": "false"
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "updatedAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "sortOrder": {
+          "type": "double precision",
+          "nullable": false,
+          "defaultSQL": "0"
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "folders": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "parentFolderID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "title": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "icon": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "iconColorHex": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "updatedAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "sortOrder": {
+          "type": "double precision",
+          "nullable": false,
+          "defaultSQL": "0"
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "templates": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "title": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "templateDescription": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "icon": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "tipTapJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "category": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "isBuiltIn": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "updatedAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "rootDocumentID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "documents": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "title": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "subtitle": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "icon": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "cover": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "appearanceJSON": {
+          "type": "jsonb",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "tipTapJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "plainText": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": "''"
+        },
+        "previewText": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": "''"
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "folderID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "parentDocumentID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": "false"
+        },
+        "isArchived": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": "false"
+        },
+        "isTrashed": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": "false"
+        },
+        "trashedAt": {
+          "type": "timestamptz",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "updatedAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "lastOpenedAt": {
+          "type": "timestamptz",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "revision": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": "1"
+        },
+        "documentSchemaVersion": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": "1"
+        },
+        "wordCount": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": "0"
+        },
+        "characterCount": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": "0"
+        },
+        "estimatedReadingMinutes": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": "0"
+        },
+        "sortOrder": {
+          "type": "double precision",
+          "nullable": false,
+          "defaultSQL": "0"
+        },
+        "templateOriginID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "templateID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "trashBatchID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "cardStyleJSON": {
+          "type": "jsonb",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "dailyNoteDate": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "documentSnapshots": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "tipTapJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "revision": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "reason": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "isAutomatic": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "attachments": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "originalFileName": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "storedFileName": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "relativePath": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "mimeType": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "uti": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "fileSize": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "thumbnailRelativePath": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "documentStyles": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "libraryID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "title": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "styleJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "fingerprint": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "updatedAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "collections": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "name": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "activeViewID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "collectionFields": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "collectionID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "name": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "kind": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "configurationJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "position": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "icon": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": "''"
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "collectionViews": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "collectionID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "name": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "kind": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "configurationJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "position": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "collectionEntries": {
+      "columns": {
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "collectionID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "position": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "documentID"
+      ],
+      "status": "draft"
+    },
+    "collectionValues": {
+      "columns": {
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "fieldID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "valueJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "documentID",
+        "fieldID"
+      ],
+      "status": "draft"
+    },
+    "documentTasks": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "blockID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "metadataJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "checked": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "scheduledAt": {
+          "type": "double precision",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "recurring": {
+          "type": "boolean",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "taskCompletions": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "taskID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "scheduledAt": {
+          "type": "double precision",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "completedAt": {
+          "type": "double precision",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "dailyNoteSettings": {
+      "columns": {
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "templateID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "spaceID"
+      ],
+      "status": "draft"
+    },
+    "calendarEventNotes": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "eventKey": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "calendarID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "sourceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "localID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "externalID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
+        "occurrenceKey": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "librarySpaceDefaults": {
+      "columns": {
+        "libraryID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "libraryID"
+      ],
+      "status": "draft"
+    },
+    "documentTaskReferences": {
+      "columns": {
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "blockID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "taskID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "documentID",
+        "blockID"
+      ],
+      "status": "draft"
+    },
+    "documentTagRecords": {
+      "columns": {
+        "id": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "spaceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "name": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "normalizedName": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "createdAt": {
+          "type": "timestamptz",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "status": "draft"
+    },
+    "taggedBlocks": {
+      "columns": {
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "blockID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "ordinal": {
+          "type": "bigint",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "runsJSON": {
+          "type": "jsonb",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "documentID",
+        "blockID"
+      ],
+      "status": "draft"
+    },
+    "documentTagOccurrences": {
+      "columns": {
+        "documentID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "blockID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "occurrenceID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        },
+        "tagID": {
+          "type": "text",
+          "nullable": false,
+          "defaultSQL": null
+        }
+      },
+      "primaryKey": [
+        "documentID",
+        "occurrenceID"
+      ],
+      "status": "draft"
+    }
+  },
+  "relationships": [
+    [
+      "spaces",
+      "libraryID",
+      "libraries",
+      "id"
+    ],
+    [
+      "documentStyles",
+      "libraryID",
+      "libraries",
+      "id"
+    ],
+    [
+      "folders",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "templates",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "documents",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "folders",
+      "parentFolderID",
+      "folders",
+      "id"
+    ],
+    [
+      "documents",
+      "folderID",
+      "folders",
+      "id"
+    ],
+    [
+      "documents",
+      "parentDocumentID",
+      "documents",
+      "id"
+    ],
+    [
+      "documents",
+      "templateID",
+      "templates",
+      "id"
+    ],
+    [
+      "documents",
+      "templateOriginID",
+      "templates",
+      "id"
+    ],
+    [
+      "templates",
+      "rootDocumentID",
+      "documents",
+      "id"
+    ],
+    [
+      "documentSnapshots",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "attachments",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "collections",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "collectionFields",
+      "collectionID",
+      "collections",
+      "id"
+    ],
+    [
+      "collectionViews",
+      "collectionID",
+      "collections",
+      "id"
+    ],
+    [
+      "collectionEntries",
+      "collectionID",
+      "collections",
+      "id"
+    ],
+    [
+      "collectionEntries",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "collectionValues",
+      "documentID",
+      "collectionEntries",
+      "documentID"
+    ],
+    [
+      "collectionValues",
+      "fieldID",
+      "collectionFields",
+      "id"
+    ],
+    [
+      "documentTasks",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "taskCompletions",
+      "taskID",
+      "documentTasks",
+      "id"
+    ],
+    [
+      "dailyNoteSettings",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "dailyNoteSettings",
+      "templateID",
+      "templates",
+      "id"
+    ],
+    [
+      "calendarEventNotes",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "librarySpaceDefaults",
+      "libraryID",
+      "libraries",
+      "id"
+    ],
+    [
+      "librarySpaceDefaults",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "documentTaskReferences",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "documentTaskReferences",
+      "taskID",
+      "documentTasks",
+      "id"
+    ],
+    [
+      "documentTagRecords",
+      "spaceID",
+      "spaces",
+      "id"
+    ],
+    [
+      "taggedBlocks",
+      "documentID",
+      "documents",
+      "id"
+    ],
+    [
+      "documentTagOccurrences",
+      "tagID",
+      "documentTagRecords",
+      "id"
+    ],
+    [
+      "calendarEventNotes",
+      "spaceID",
+      "spaces",
+      "id"
+    ]
+  ],
+  "unresolved": [
+    "Verify complete migrated schema against actual GRDB metadata",
+    "Shared task reference reconciliation",
+    "Transactional execution of lifecycle integrity checks",
+    "Deletion and transfer service implementation",
+    "JSON validation and timestamp conversion",
+    "Object lifecycle and storage quota enforcement",
+    "Native authentication and sync runtime enforcement",
+    "Search language and ranking parity"
+  ]
+}

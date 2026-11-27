@@ -1,0 +1,117 @@
+{
+  "version": 2,
+  "status": "proposed_schema_contract",
+  "authority": {
+    "account": "verified Apple or Supabase identity mapped to stable ownerKey; email is never a linking key",
+    "library": "one account-owned library; local sentinel never imported as server library",
+    "spaces": "independent Space boundaries within library",
+    "styles": "library-owned; native-only mutations; external read/apply",
+    "blocks": "documents.tipTapJSON is canonical",
+    "tasks": "documentTasks and documentTaskReferences rebuilt from canonical JSON",
+    "tags": "derived index; retain canonical tag identities from document JSON",
+    "publishing": "existing Supabase authority until separate migration"
+  },
+  "invariants": [
+    {
+      "id": "collection-entry-owner",
+      "rule": "Entry document parentDocumentID equals collection.documentID; Space matches owning document.",
+      "enforcement": "transactional domain validator before commit"
+    },
+    {
+      "id": "collection-value-owner",
+      "rule": "collectionEntries.collectionID equals collectionFields.collectionID for every value.",
+      "enforcement": "transactional domain validator before commit"
+    },
+    {
+      "id": "active-view-owner",
+      "rule": "activeViewID resolves to a view in the same collection.",
+      "enforcement": "transactional domain validator before commit"
+    },
+    {
+      "id": "hierarchy",
+      "rule": "Document and folder parent graphs are acyclic; related documents/folders remain in the same Space.",
+      "enforcement": "composite foreign keys and recursive graph validation before commit"
+    },
+    {
+      "id": "template-root",
+      "rule": "Root document has matching templateID, except legacy template-mode-<documentID> with null backlink.",
+      "enforcement": "transactional domain validator before commit"
+    },
+    {
+      "id": "shared-task",
+      "rule": "Resolve task reference from canonical document content within its owning library; never accept a taskID as authorization.",
+      "enforcement": "derive and validate during content mutation"
+    },
+    {
+      "id": "tags",
+      "rule": "Tag occurrences and their tag record belong to the document Space.",
+      "enforcement": "derive and validate during content mutation"
+    },
+    {
+      "id": "api-connection",
+      "rule": "Connection has immutable Space binding and ownerKey must match the Space library owner.",
+      "enforcement": "resolve and validate during authenticated creation and every request"
+    },
+    {
+      "id": "device",
+      "rule": "Device, session, library and checkpoint owner must match.",
+      "enforcement": "authenticated native sync transaction"
+    },
+    {
+      "id": "assets",
+      "rule": "Asset path resolution is library-scoped; checksum, size and readiness verified before reference publication.",
+      "enforcement": "attachment service and object registry"
+    },
+    {
+      "id": "trash",
+      "rule": "A trashed document is unavailable to normal reads and recoverable for 30 days; batch restoration is atomic and validates parent graph.",
+      "enforcement": "domain service plus expiration index and cleanup worker"
+    }
+  ],
+  "deletion": {
+    "document": "soft-delete document tree as a trash batch; preserve content, snapshots, tasks and assets until permanent purge",
+    "purge": "explicit authorized permanent deletion or expired trash batch; validate graph, write sync tombstones, remove dependent records transactionally and queue unreferenced objects for deletion after commit",
+    "folder": "explicit transactional detach or subtree operation; never silently lose documents",
+    "space": "explicitly remove or transfer owned resources before removal",
+    "template": "clear default template references and document template backlinks according to native semantics",
+    "style": "native owner only; applied document appearance remains independent",
+    "account": "revoke credentials; fence sync; use explicit account-deletion workflow",
+    "foreignKeys": "restrict by default; domain services explicitly remove dependent rows and emit tombstones; no silent cascading deletion"
+  },
+  "migration": {
+    "preserve": [
+      "text identifiers",
+      "nulls",
+      "document JSON attributes",
+      "ordering",
+      "timestamps",
+      "revision",
+      "completion history",
+      "asset paths"
+    ],
+    "exclude": [
+      "local-only caches",
+      "CloudKit transport state",
+      "credentials"
+    ],
+    "procedure": [
+      "verify account claim",
+      "stage source rows and objects",
+      "rebuild derived indexes",
+      "validate ownership and graph",
+      "reconcile counts and digests",
+      "activate after verification"
+    ],
+    "dateConversion": "GRDB datetime -> UTC timestamp; task schedule/completion double values retain native seconds; dailyNoteDate remains civil YYYY-MM-DD",
+    "jsonConversion": "strict parse before JSONB; preserve raw rejected source in migration staging, never replace with empty data"
+  },
+  "runtimeGates": [
+    "PostgreSQL DDL execution in isolated test database",
+    "native GRDB schema parity check",
+    "transactional ownership checks under concurrency",
+    "migration rehearsal and checksum verification",
+    "trash and object cleanup service",
+    "session issuance and verification",
+    "sync cursor and conflict service"
+  ]
+}

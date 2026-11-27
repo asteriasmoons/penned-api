@@ -1,0 +1,1721 @@
+{
+  "get_v1_space": {
+    "enabled": false,
+    "availability": "metadata",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_capabilities": {
+    "enabled": false,
+    "availability": "metadata",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_me": {
+    "enabled": false,
+    "availability": "metadata",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_documents": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_documents_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_documents_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_documents_id_tree": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_documents_id_duplicate": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_documents_id_move": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_documents_id_restore": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_documents_id_revisions": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id_revisions_revisionId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "read"
+      },
+      {
+        "category": "blocks",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_documents_id_revisions_revisionId_restore": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "documents",
+        "action": "write"
+      },
+      {
+        "category": "blocks",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_documents_documentId_blocks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_documentId_blocks_tree": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_documentId_blocks_blockId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_documents_documentId_blocks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_documents_documentId_blocks_blockId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_documents_documentId_blocks_blockId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_documents_documentId_blocks_blockId_move": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_documents_documentId_blocks_batch": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "blocks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_folders": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_folders_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_folders": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_folders_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_folders_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_folders_id_children": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_folders_id_move": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "folders",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_daily_notes": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_daily_notes_date": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "put_v1_daily_notes_date": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_daily_notes_date": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_daily_notes_date": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_daily_notes_settings": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "put_v1_daily_notes_settings": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "daily_notes",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_tasks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_tasks_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_tasks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_tasks_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_tasks_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_tasks_id_occurrences": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_tasks_id_complete": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_tasks_id_skip": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_tasks_id_reopen": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_tasks_id_source": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tasks",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_templates": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_templates_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_templates": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_templates_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_templates_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_templates_categories": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_templates_id_blocks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_templates_id_instantiate": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_templates_id_save_copy": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_templates_id_tree": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "templates",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_styles": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "styles",
+        "action": "read"
+      }
+    ],
+    "scope": "library",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_styles_id": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_styles": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_styles_id": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_styles_id": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_styles_id_apply": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "styles",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_styles_id_assets": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_collections": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_collections_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_collections": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_collections_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_collections_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_fields": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_collections_id_fields": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_fields_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "patch_v1_collections_id_fields_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_collections_id_fields_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_views": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_collections_id_views": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_views_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "patch_v1_collections_id_views_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_collections_id_views_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_entries": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_collections_id_entries": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_collections_id_entries_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "patch_v1_collections_id_entries_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_collections_id_entries_itemId": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "collections",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_attachments": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_attachments_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_attachments": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "patch_v1_attachments_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_attachments_id": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "post_v1_documents_id_attachments": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "write"
+      },
+      {
+        "category": "documents",
+        "action": "write"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_attachments_id_content": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_attachments_id_thumbnail": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id_attachments": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "attachments",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "get_v1_search": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "search",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_ids_resolve": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "search",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_tags": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tags",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      },
+      {
+        "category": "blocks",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_tags_name_matches": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "tags",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      },
+      {
+        "category": "blocks",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id_links": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "search",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id_backlinks": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "search",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_documents_id_publication": {
+    "enabled": false,
+    "availability": "resource",
+    "requirements": [
+      {
+        "category": "published_documents",
+        "action": "read"
+      },
+      {
+        "category": "documents",
+        "action": "read"
+      }
+    ],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": false
+  },
+  "post_v1_documents_id_publication": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_documents_id_publication": {
+    "enabled": false,
+    "availability": "native_only",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": false,
+    "minimalWriteResponse": true
+  },
+  "get_v1_operations_id": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_changes": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "get_v1_webhooks": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "post_v1_webhooks": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": true
+  },
+  "get_v1_webhooks_id": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "patch_v1_webhooks_id": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": true
+  },
+  "delete_v1_webhooks_id": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": true
+  },
+  "get_v1_webhooks_id_deliveries": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": false
+  },
+  "post_v1_webhooks_id_deliveries_deliveryId_retry": {
+    "enabled": false,
+    "availability": "deferred_resource_scope",
+    "requirements": [],
+    "scope": "space",
+    "reviewRequired": true,
+    "filterResultsByReadableCategory": true,
+    "minimalWriteResponse": true
+  }
+}

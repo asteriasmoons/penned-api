@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "spaceBinding": "immutable",
+  "multipleKeys": true,
+  "permissionMode": "per_category",
+  "modes": [
+    "read",
+    "write",
+    "read_write"
+  ],
+  "categories": {
+    "documents": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "blocks": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "folders": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "daily_notes": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "tasks": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "templates": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "styles": [
+      "read"
+    ],
+    "collections": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "attachments": [
+      "read",
+      "write",
+      "read_write"
+    ],
+    "tags": [
+      "read"
+    ],
+    "search": [
+      "read"
+    ],
+    "published_documents": [
+      "read"
+    ]
+  },
+  "dependencies": {
+    "blocks": [
+      "documents"
+    ],
+    "daily_notes": [
+      "documents"
+    ],
+    "tasks": [
+      "documents"
+    ],
+    "collections": [
+      "documents"
+    ],
+    "attachments": [
+      "documents"
+    ],
+    "tags": [
+      "documents",
+      "blocks"
+    ],
+    "published_documents": [
+      "documents"
+    ]
+  },
+  "dependencyRule": "Match required mode; read-only categories require parent read; explicit UI disclosure; never silently widen on server",
+  "metadata": [
+    "/v1/space",
+    "/v1/capabilities",
+    "/v1/me"
+  ],
+  "revisionEndpoints": "document-scoped history; no independent resource or permission category",
+  "operationsEndpoints": "no selectable category; defer to resource-scoped receipts and filtered change feed",
+  "expiration": false,
+  "rotation": true,
+  "usage": [
+    "created_at",
+    "last_used_at",
+    "total",
+    "successful",
+    "failed",
+    "today"
+  ],
+  "limits": {
+    "connectionsPerSpace": null,
+    "keysPerConnection": null,
+    "requestsPerMinute": null
+  },
+  "quotaScope": "account across keys",
+  "publishing": "read_only",
+  "styleApply": "styles read + documents write",
+  "secret": "show once; hashed at rest; only masked prefix returned thereafter",
+  "privateManagement": "native account session only",
+  "styleExternalOperations": [
+    "list",
+    "apply"
+  ]
+}

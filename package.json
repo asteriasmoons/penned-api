@@ -1,0 +1,45 @@
+{
+  "name": "penned-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc && cp src/auth/*.json dist/auth/ && cp src/editor/*.json dist/editor/ && cp src/api/*.json dist/api/ && cp src/api/playground.js dist/api/ && cp src/migration-schema.json dist/ && node scripts/export-contracts.mjs",
+    "start": "node dist/server.js",
+    "start:worker": "node dist/api/worker.js",
+    "start:attachment-cleanup": "node dist/attachment-worker.js",
+    "start:sync-worker": "node dist/sync-worker.js",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "start:backend": "node dist/server.js",
+    "start:infrastructure-worker": "node dist/infrastructure-worker.js",
+    "backup:verify": "node dist/infrastructure-backup-cli.js",
+    "deploy:check": "node scripts/release-check.mjs --environment",
+    "deploy:check:artifacts": "node scripts/release-check.mjs",
+    "db:migrate": "node scripts/migrate.mjs --environment",
+    "db:check": "node scripts/migrate.mjs --environment --check"
+  },
+  "dependencies": {
+    "@apple/app-store-server-library": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "@fastify/multipart": "^9.0.0",
+    "@fastify/websocket": "^11.0.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "fastify": "^5.0.0",
+    "file-type": "^21.0.0",
+    "ipaddr.js": "^2.2.0",
+    "jose": "6.2.18",
+    "pg": "^8.13.0",
+    "prosemirror-model": "^1.25.0",
+    "sharp": "^0.34.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.9.3"
+  }
+}

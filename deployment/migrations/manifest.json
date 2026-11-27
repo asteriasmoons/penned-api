@@ -1,0 +1,5 @@
+{
+  "approved": false,
+  "migrations": [],
+  "note": "No production migration authored or approved. Never execute database/schema.review.sql."
+}
