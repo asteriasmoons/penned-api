@@ -24,7 +24,7 @@ export function registerAccountRoutes(app:FastifyInstance,options:{run?:typeof t
   if(req.url.startsWith('/internal/account/')) {reply.header('Cache-Control','no-store');if(reply.statusCode===429)reply.header('Retry-After','60');}
   return payload;
  });
- app.post('/internal/account/apple/challenge',async req=>admitted(req,()=>run(createAppleChallenge)));
+ app.post('/internal/account/apple/challenge',async req=>{const input=parse(z.object({nonceMode:z.enum(['raw','sha256']).default('raw')}).strict(),req.body??{});return admitted(req,()=>run(db=>createAppleChallenge(db,input.nonceMode)));});
  for(const recover of [false,true]) {
   app.post(recover?'/internal/account/recover':'/internal/account/sign-in',async req=>{
    const input=parse(proof,req.body);

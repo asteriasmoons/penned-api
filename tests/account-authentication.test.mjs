@@ -18,6 +18,10 @@ test('Apple accepts only explicit native audiences and verifies signature, issue
  const first=await db.transaction(async tx=>verifyApple(tx,await issue(ios,a.nonce),a.challengeId,keys));
  assert.equal(first.ownerKey,'apple:fixture-user');
  await assert.rejects(db.transaction(async tx=>verifyApple(tx,await issue(ios,a.nonce),a.challengeId,keys)),{code:'invalid_apple_challenge'});
+ const hashed=await db.transaction(tx=>createAppleChallenge(tx,'sha256'));
+ await assert.rejects(db.transaction(async tx=>verifyApple(tx,await issue(ios,hashed.nonce),hashed.challengeId,keys)),{code:'invalid_apple_challenge'});
+ assert.equal((await db.transaction(async tx=>verifyApple(tx,await issue(ios,sha256(hashed.nonce)),hashed.challengeId,keys))).ownerKey,first.ownerKey);
+ await assert.rejects(db.transaction(async tx=>verifyApple(tx,await issue(ios,sha256(hashed.nonce)),hashed.challengeId,keys)),{code:'invalid_apple_challenge'});
  const b=await db.transaction(createAppleChallenge);
  await assert.rejects(db.transaction(async tx=>verifyApple(tx,await issue('im.other.app',b.nonce),b.challengeId,keys)),{code:'invalid_apple_identity'});
  await assert.rejects(db.transaction(async tx=>verifyApple(tx,await issue(mac,'incorrect'),b.challengeId,keys)),{code:'invalid_apple_challenge'});
@@ -96,6 +100,9 @@ test('native account HTTP routes reject anonymous access, create verified fixtur
  const post=(path,payload,headers={})=>app.inject({method:'POST',url:'/internal/account/'+path,payload,headers});
  const get=(path,access)=>app.inject({method:'GET',url:'/internal/account/'+path,headers:access?{authorization:'Bearer '+access}:{}});
  const proof=accessToken=>({provider:'supabase',accessToken,device:{platform:'ios'}});
+ const challenge=await post('apple/challenge',{nonceMode:'sha256'});assert.equal(challenge.statusCode,200,challenge.body);
+ const issued=challenge.json();assert.equal((await db.query('SELECT nonce_digest FROM apple_login_challenges WHERE id=$1',[issued.challengeId])).rows[0].nonce_digest,sha256(sha256(issued.nonce)));
+ assert.equal((await post('apple/challenge',{nonceMode:'invalid'})).statusCode,400);
  assert.equal((await get('profile')).statusCode,401);
  assert.equal((await post('sign-in',proof('bad'))).statusCode,401);
  assert.equal((await post('sign-in',{...proof('first'),ownerKey:'spoof'})).statusCode,400);

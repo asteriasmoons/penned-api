@@ -9,10 +9,10 @@ const appleKeys=createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'
 function required(name:string):string {
  const value=process.env[name]; if(!value) throw new AccessError(503,'identity_configuration_required'); return value;
 }
-export async function createAppleChallenge(db:PoolClient) {
+export async function createAppleChallenge(db:PoolClient,mode:'raw'|'sha256'='raw') {
  const id=randomUUID(), nonce=randomBytes(32).toString('hex');
- await db.query("INSERT INTO apple_login_challenges(id,nonce_digest,expires_at) VALUES($1,$2,now()+interval '5 minutes')",[id,sha256(nonce)]);
- return {challengeId:id,nonce}; // Set this exact nonce on ASAuthorizationAppleIDRequest.
+ await db.query("INSERT INTO apple_login_challenges(id,nonce_digest,expires_at) VALUES($1,$2,now()+interval '5 minutes')",[id,sha256(mode==='sha256'?sha256(nonce):nonce)]);
+ return {challengeId:id,nonce}; // Raw nonce; client hashes it for the sha256 mode.
 }
 export async function verifyApple(db:PoolClient, token:string, challengeId:string, keys:JWTVerifyGetKey=appleKeys):Promise<VerifiedIdentity> {
  const audience=process.env.APPLE_SIGN_IN_AUDIENCES===undefined?[required('APPLE_CLIENT_ID')]:process.env.APPLE_SIGN_IN_AUDIENCES.split(',').map(s=>s.trim());
