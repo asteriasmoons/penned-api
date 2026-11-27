@@ -42,7 +42,7 @@ export async function requireAccount(db:PoolClient, authorization:string|undefin
  if(!match) throw new AccessError(401,'invalid_session');
  const result=await db.query(`SELECT a.owner_key AS "ownerKey",l.id AS "libraryID",d.id AS "deviceID",s.id AS "sessionID"
  FROM account_sessions s JOIN accounts a ON a.owner_key=s.owner_key JOIN devices d ON d.id=s.device_id AND d.owner_key=a.owner_key
- JOIN libraries l ON l."ownerKey"=a.owner_key WHERE s.token_digest=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
+ JOIN libraries l ON l."ownerKey"=a.owner_key WHERE s.token_digest=$1 AND s.revoked_at IS NULL AND s.expires_at>now() AND s.created_at>now()-interval '90 days'
  AND d.revoked_at IS NULL AND a.status='active' FOR UPDATE OF a FOR SHARE OF d,s,l`,[sha256(match[1])]);
  if(!result.rowCount) throw new AccessError(401,'invalid_session');
  return result.rows[0] as AccountScope;
@@ -50,11 +50,11 @@ export async function requireAccount(db:PoolClient, authorization:string|undefin
 export async function renewSession(db:PoolClient, refreshToken:string) {
  if(!/^pnr_[A-Za-z0-9_-]{43}$/.test(refreshToken)) throw new AccessError(401,'invalid_session');
  const result=await db.query(`SELECT s.id,d.id AS device_id FROM account_sessions s JOIN accounts a ON a.owner_key=s.owner_key
- JOIN devices d ON d.id=s.device_id AND d.owner_key=a.owner_key WHERE s.refresh_digest=$1 AND s.revoked_at IS NULL
+ JOIN devices d ON d.id=s.device_id AND d.owner_key=a.owner_key WHERE s.refresh_digest=$1 AND s.revoked_at IS NULL AND s.created_at>now()-interval '90 days'
  AND d.revoked_at IS NULL AND a.status='active' FOR UPDATE OF a,s FOR SHARE OF d`,[sha256(refreshToken)]);
  if(!result.rowCount) throw new AccessError(401,'invalid_session');
  const accessToken=secret('pna_'), row=result.rows[0];
- const next=await db.query("UPDATE account_sessions SET token_digest=$2,expires_at=now()+interval '15 minutes' WHERE id=$1 RETURNING expires_at",[row.id,sha256(accessToken)]);
+ const next=await db.query("UPDATE account_sessions SET token_digest=$2,expires_at=least(now()+interval '15 minutes',created_at+interval '90 days') WHERE id=$1 RETURNING expires_at",[row.id,sha256(accessToken)]);
  await db.query('UPDATE devices SET last_seen_at=now() WHERE id=$1',[row.device_id]);
  return {accessToken,expiresAt:next.rows[0].expires_at};
 }

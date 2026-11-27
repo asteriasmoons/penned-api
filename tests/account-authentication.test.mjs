@@ -123,3 +123,34 @@ test('public account admission limits simultaneous provider calls and rejects bu
  b();c();assert.throws(()=>gate.acquire(),{code:'account_rate_limited'});
  now=60000;const d=gate.acquire();d();
 });
+
+test('refresh and access tokens cannot outlive the ninety-day account session maximum',async()=>{
+ const db=new PGlite();try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  const identity={provider:'apple',issuer,subject:'expired-fixture',ownerKey:'apple:expired-fixture',email:null};
+  const a=await db.transaction(tx=>accountLogin(tx,identity,{platform:'ios'}));
+  await db.query("UPDATE account_sessions SET created_at=now()-interval '91 days' WHERE device_id=$1",[a.deviceID]);
+  await assert.rejects(db.transaction(tx=>requireAccount(tx,'Bearer '+a.accessToken)),{code:'invalid_session'});
+  await assert.rejects(db.transaction(tx=>renewSession(tx,a.refreshToken)),{code:'invalid_session'});
+  const b=await db.transaction(tx=>accountLogin(tx,identity,{platform:'macos'}));
+  await db.query("UPDATE account_sessions SET created_at=now()-interval '90 days'+interval '2 minutes' WHERE device_id=$1",[b.deviceID]);
+  const result=await db.transaction(tx=>renewSession(tx,b.refreshToken));
+  assert.ok(new Date(result.expiresAt).getTime()<=Date.now()+125000);
+ }finally{await db.close();}
+});
+test('per-source admission protects other clients from one burst and resets bounded windows',async()=>{
+ const {createAccountAdmission,accountClientKey}=await import('../dist/account-admission.js');
+ let now=0;
+ const gate=createAccountAdmission({maxPerMinute:10,maxPerClient:2,maxConcurrent:2,now:()=>now});
+ const one=()=>gate.acquire('source-a');
+ one()();one()();assert.throws(one,{code:'account_rate_limited'});
+ gate.acquire('source-b')();
+ now=60000;one()();
+ const key=accountClientKey('192.0.2.1','198.51.100.1',true);
+ assert.equal(key,accountClientKey('::ffff:192.0.2.1','198.51.100.1',true));
+ assert.notEqual(key,accountClientKey('192.0.2.2','198.51.100.1',true));
+ assert.equal(accountClientKey('2001:db8:abcd:1234::1','198.51.100.1',true),accountClientKey('2001:db8:abcd:1234::99','198.51.100.1',true));
+ assert.equal(accountClientKey('192.0.2.1','198.51.100.1',false),accountClientKey('192.0.2.2','198.51.100.1',false));
+ assert.equal(accountClientKey('192.0.2.1,192.0.2.2','198.51.100.1',true),accountClientKey(undefined,'198.51.100.1',true));
+ assert.ok(!key.includes('192.0.2.1'));
+});

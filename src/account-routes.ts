@@ -1,11 +1,11 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { transaction } from './database.js';
 import { AccessError } from './auth/authorization.js';
 import { createAppleChallenge, verifyApple, verifyEmail } from './account-identity.js';
 import { accountLogin, requireAccount, renewSession, profile, updateProfile, listDevices, revokeDevice, deactivateAccount } from './account-service.js';
 import { recordPurchase } from './account-entitlements.js';
-import {createAccountAdmission} from './account-admission.js';
+import {createAccountAdmission,accountClientKey} from './account-admission.js';
 const token=z.string().min(1).max(20000);
 const device=z.object({name:z.string().max(200).optional(),platform:z.enum(['ios','ipados','macos'])}).strict();
 const proof=z.discriminatedUnion('provider',[
@@ -18,17 +18,17 @@ function parse<T>(schema:z.ZodType<T>,body:unknown):T {
 export function registerAccountRoutes(app:FastifyInstance,options:{run?:typeof transaction;verifyApple?:typeof verifyApple;verifyEmail?:typeof verifyEmail}={}) {
  const run=options.run??transaction,apple=options.verifyApple??verifyApple,email=options.verifyEmail??verifyEmail;
  const admission=createAccountAdmission();
- const admitted=async<T>(work:()=>Promise<T>):Promise<T>=>{const release=admission.acquire();try{return await work();}finally{release();}};
+ const admitted=async<T>(req:FastifyRequest,work:()=>Promise<T>):Promise<T>=>{const release=admission.acquire(accountClientKey(req.headers['x-real-ip'],req.ip,process.env.ACCOUNT_TRUST_RAILWAY_EDGE==='true'));try{return await work();}finally{release();}};
  // Native account namespace, separate from public Space integration API.
  app.addHook('onSend',async(req,reply,payload)=>{
-  if(req.url.startsWith('/internal/account/')) reply.header('Cache-Control','no-store');
+  if(req.url.startsWith('/internal/account/')) {reply.header('Cache-Control','no-store');if(reply.statusCode===429)reply.header('Retry-After','60');}
   return payload;
  });
- app.post('/internal/account/apple/challenge',async()=>admitted(()=>run(createAppleChallenge)));
+ app.post('/internal/account/apple/challenge',async req=>admitted(req,()=>run(createAppleChallenge)));
  for(const recover of [false,true]) {
   app.post(recover?'/internal/account/recover':'/internal/account/sign-in',async req=>{
    const input=parse(proof,req.body);
-   return admitted(()=>run(async db=>{
+   return admitted(req,()=>run(async db=>{
     const identity=input.provider==='apple'?await apple(db,input.identityToken,input.challengeId):await email(input.accessToken);
     return accountLogin(db,identity,input.device,recover);
    }));
@@ -36,7 +36,7 @@ export function registerAccountRoutes(app:FastifyInstance,options:{run?:typeof t
  }
  app.post('/internal/account/refresh',async req=>{
   const input=parse(z.object({refreshToken:token}).strict(),req.body);
-  return admitted(()=>run(db=>renewSession(db,input.refreshToken)));
+  return admitted(req,()=>run(db=>renewSession(db,input.refreshToken)));
  });
  app.get('/internal/account/profile',async req=>run(async db=>profile(db,await requireAccount(db,req.headers.authorization))));
  app.patch('/internal/account/profile',async req=>{

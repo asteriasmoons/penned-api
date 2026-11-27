@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "account",
-  "releaseID": "penned-stage10-account-2026-11-26",
-  "verifiedAt": "2026-11-27T03:17:52.585Z",
+  "releaseID": "penned-stage10-hardened-2026-11-26",
+  "verifiedAt": "2026-11-27T03:33:19.400Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/field-mappings.json": "fde30e72d0bfd672cbd7cd26d1a311fe598912afa4d810b7d669ccf863e8e32c",
@@ -15,8 +15,8 @@
     "deployment/migrations/manifest.json": "8b543e5bcfb6d420347d7fa88760c688b14499b574a4f312701176583edacb24",
     "deployment/profiles.json": "c3835266b30ebb160a61af5a6c59e0b3d72db06035290d56d44621ee29d74f0a",
     "deployment/railway/Dockerfile.worker": "bb01606e645919557ed36fac923ab5702b333d1fae3ab2ca4987b8c56f268f29",
-    "deployment/railway/backend.env.example": "1889dbf7e2b7001f8003464ef2582aa07395bd5f7950f735ddda983ba12c8314",
-    "deployment/railway/railway.review.ts": "8fad78d104a2ba55f6ebee212116dc70103e7df69054ab72ca51f8491307a8d6",
+    "deployment/railway/backend.env.example": "b879a1f5948e92a80bcfb08d4c8cfd37a465788f10be9ab436e207168cbd8dc5",
+    "deployment/railway/railway.review.ts": "64a74c3c0a7311d01f8d62655e799cee46808947ca3cb373444ffbe14eb2cc01",
     "deployment/railway/services.json": "5a44b74a7ebeb97e20f801e89def2b38e04cb1dcf587c8ddbe77a0c2d97b41e7",
     "deployment/railway/validation-plan.json": "7285eb218b592c124e8565434b5ddf39211a218e0b8610aebe01b3cd73700a61",
     "deployment/railway/worker.env.example": "325d47fdb3b5b5f038ed8e69995382d139b0f7b53bf490062534793acb2d28db",
@@ -29,11 +29,11 @@
     "scripts/release-integrity.mjs": "7ffe7a92eda7b6edc5371be4479c55c87a23f767bdb8314fb47e6d429d9b4a17",
     "scripts/verify-ci.mjs": "1d02d60e94a39eec0d50c434ab304fe2e339993c827a420eb9f3f6532481dee9",
     "scripts/wait-for-schema.mjs": "8d1d3de27c3d4a657c5fb3be80173b7a9946f9f8ae35b9977caab34e5d9e694e",
-    "src/account-admission.ts": "7f4092da4a4fe488b8c6e609164a0dd1c5ab1eeac4b25656a1db1a80929e22f8",
+    "src/account-admission.ts": "4143405737a0616002e686e0d8d9f76e7b7d0bf17ab86318ebeb57c9c4963220",
     "src/account-entitlements.ts": "2c8965a572459db13c962ba68d22d290dfbe2c92eb1fed96eaa2f271d67c8735",
     "src/account-identity.ts": "1265142303119141a940892f47ae97ce5c4be940f49473f61678dc75760ff9b6",
-    "src/account-routes.ts": "e89a881bcec1a6986be4f8d9033ac9e74ed8771fbd6e4130e66636e13127ae08",
-    "src/account-service.ts": "4b32172837ce194abaade8cbdf257f2046d92afd9fb79a0c31b6100e04568230",
+    "src/account-routes.ts": "a22b114576e412397f8b1a6334f04ac80019397d330d60135b829599dcb163dd",
+    "src/account-service.ts": "dffb4a91180ea1081500610c1e3f72f23f8dc5389e8acc6fdf1ee7e3b99d5cc5",
     "src/api/behavior.ts": "082a776af7ef90759341f7efa1e93f54a90ee6edb37cd3393e51ab1d8f45d905",
     "src/api/documentation-blueprint.json": "4b1ce3aa476668c7c5780fcc495bb0729ee7a2ca0ce45d47bcc890a7546f5a12",
     "src/api/downstream.ts": "5d531d84ae3b41e72ca43ca13f5796941836edf032e27487e9df9150fc108934",
@@ -105,7 +105,7 @@
     "src/sync-transfers.ts": "0e2f34a9569e6c649a17620ffc1534d4f53b4073cb615c9ea94a827cc93df9ef",
     "src/sync-worker.ts": "5847020240dddb93988c681a1a78b14df01acaa77a83f432f404f1fedd99bfca",
     "src/webhook-service.ts": "4c1418332fc898dab1456810df0be50497ee5a376ce9da9f685945f083e34240",
-    "tests/account-authentication.test.mjs": "72d0cca937f269ad96f6cdcaf428748a2670152aa6800cf8133f5ca963e4130f",
+    "tests/account-authentication.test.mjs": "f106e0fbcd3a935924b58ddfd98f3595a2b6927d6856b7c448ae1aff00b15c11",
     "tests/attachments.test.mjs": "9f9b717b5d07a38b6e264d03134119b6e01109f117fa76fe847c768ed6ede9cb",
     "tests/backup-retention.test.mjs": "789ee2c88237dfe6ecbbe35488bb00b68290803b994abbee4b821165e5af00af",
     "tests/behavior.test.mjs": "9704b376193b1da594c725bc700f6f7a9b0e5f62a219857c5cb4bac0d6f553de",
@@ -126,5 +126,5 @@
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "Owner authorized Stage 10 account authentication verification. 71 Node 22 tests passed, actual PostgreSQL rollback account lifecycle and provider connectivity verified. Account-only release; native synchronization, migration, backups and Connect disabled. Real provider positive sign-in verification outstanding."
+  "note": "Owner authorized completion of Stage 10. 73 Node 22 tests passed. Finite session lifetime and per-source rate limits verified. Native sync, migration, backups and Connect remain disabled. Genuine provider positive sign-in and Apple grouping remain pending."
 }
