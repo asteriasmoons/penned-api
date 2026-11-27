@@ -16,7 +16,7 @@ Node 22 or newer, npm. The checked-in dependency lockfile originates from the te
 - DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused npm test
 - node scripts/verify-ci.mjs
 
-The SQL in database/schema.review.sql is rollback-only and exists for disposable fixtures; do not deploy it. Production migration preparation is the next stage. Review CI does not authorize deployment. The pre-deploy gate still requires a verified, hash-bound release manifest and matching feature flags, as well as approved migrations.
+The SQL in database/schema.review.sql is rollback-only and exists for disposable fixtures; do not deploy it. The initial versioned migration candidate is in deployment/migrations/0001_initial_schema.sql. Disposable verification passed; it remains unapproved pending actual PostgreSQL rehearsal and release review. Review CI does not authorize deployment. The pre-deploy gate still requires a verified, hash-bound release manifest and matching feature flags, as well as approved migrations.
 
 ## Structure
 
@@ -32,4 +32,4 @@ Deployment commands are intentionally gated. Review docs/DEPLOYMENT.md before co
 
 ## Verification limitations
 
-The base source passed Stage 12's isolated generation, backend build, 53 backend tests and 9 engine tests. Standalone packaging, additional retention logic, CI and release-integrity changes are not yet retested. Full production SQL, actual PostgreSQL/Bucket integration, provider authentication, backup restore, sync and security tests remain required. This repo is not deployment-ready.
+The base source passed Stage 12's isolated generation, backend build, 53 backend tests and 9 engine tests. Standalone compilation and all 62 backend tests passed in an isolated copy, including retention, release integrity and initial migration tests. Review CI passed and the unapproved release gate rejected deployment as intended. The versioned production SQL candidate, actual PostgreSQL/Bucket integration, provider authentication, backup restore, sync and security tests remain required. This repo is not deployment-ready.
