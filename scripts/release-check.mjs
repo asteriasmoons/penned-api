@@ -8,7 +8,7 @@ const json=path=>JSON.parse(readFileSync(resolve(root,path),'utf8'));
 const sha=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 export function checkedRelease(){
  const approval=json('deployment/release-approval.json');
- if(approval.approved!==true||!['native','connect'].includes(approval.profile)||typeof approval.releaseID!=='string'||!approval.releaseID||typeof approval.verifiedAt!=='string'||!Number.isFinite(Date.parse(approval.verifiedAt)))throw new Error('Release has not been explicitly verified and approved');
+ if(approval.approved!==true||!['bootstrap','native','connect'].includes(approval.profile)||typeof approval.releaseID!=='string'||!approval.releaseID||typeof approval.verifiedAt!=='string'||!Number.isFinite(Date.parse(approval.verifiedAt)))throw new Error('Release has not been explicitly verified and approved');
  if(!existsSync(resolve(root,'package-lock.json')))throw new Error('Verified dependency lockfile required');
  assertCompleteReleaseHashes(root,approval.sha256);
  for(const [name,digest] of Object.entries(approval.sha256)){
@@ -16,6 +16,7 @@ export function checkedRelease(){
   if(rel.startsWith('..')||isAbsolute(rel)||!existsSync(path)||sha(path)!==digest)throw new Error('Release artifact differs from approved bytes');
  }
  const profiles=json('deployment/profiles.json'),profile=profiles[approval.profile];
+ if(!profile||approval.profile==='bootstrap'&&Object.entries(profile).some(([k,v])=>v!==(k==='INFRASTRUCTURE_READY_REQUIRED'?'true':'false')))throw new Error('Invalid bootstrap release profile');
  const routes=json('src/api/routes.json'),policies=json('src/auth/policies.json');
  const connect=approval.profile==='connect';
  for(const route of routes){

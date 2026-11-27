@@ -10,13 +10,13 @@ Target: asteriasmoons/penned-api, production only, Railway Hobby, api.penned.im.
 
 ## Local verification
 
-Node 22 or newer, npm. The checked-in dependency lockfile originates from the tested Stage 12 fixture. The test suite uses disposable embedded PostgreSQL and in-process HTTP fixtures, never actual user data. Use a dummy localhost database URL for tests; do not supply any real credentials.
+Node 22 or newer, npm. The dependency lockfile includes the verified sharp 0.35.5 security update. The test suite uses disposable embedded PostgreSQL and in-process HTTP fixtures, never actual user data. Use a dummy localhost database URL for tests; do not supply any real credentials.
 
 - npm ci
 - DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused npm test
 - node scripts/verify-ci.mjs
 
-The SQL in database/schema.review.sql is rollback-only and exists for disposable fixtures; do not deploy it. The initial versioned migration candidate is in deployment/migrations/0001_initial_schema.sql. Disposable verification passed; it remains unapproved pending actual PostgreSQL rehearsal and release review. Review CI does not authorize deployment. The pre-deploy gate still requires a verified, hash-bound release manifest and matching feature flags, as well as approved migrations.
+The SQL in database/schema.review.sql is rollback-only and exists for disposable fixtures; do not deploy it. The initial versioned migration candidate is in deployment/migrations/0001_initial_schema.sql. Disposable verification and a rollback-only rehearsal on Railway PostgreSQL 18.7 passed; it remains unapproved pending explicit initial infrastructure release approval. Review CI does not authorize deployment. The pre-deploy gate still requires a verified, hash-bound release manifest and matching feature flags, as well as approved migrations.
 
 ## Structure
 
@@ -32,4 +32,4 @@ Deployment commands are intentionally gated. Review docs/DEPLOYMENT.md before co
 
 ## Verification limitations
 
-The base source passed Stage 12's isolated generation, backend build, 53 backend tests and 9 engine tests. Standalone compilation and all 62 backend tests passed in an isolated copy, including retention, release integrity and initial migration tests. Review CI passed and the unapproved release gate rejected deployment as intended. The versioned production SQL candidate, actual PostgreSQL/Bucket integration, provider authentication, backup restore, sync and security tests remain required. This repo is not deployment-ready.
+The base source passed Stage 12's isolated generation, backend build, 53 backend tests and 9 engine tests. Standalone compilation and all 65 backend tests passed in an isolated copy under Node 22.23.5, including retention, release integrity, initial migration, bootstrap gating and actual image preview tests. npm audit reported zero vulnerabilities. Review CI passed and the unapproved release gate rejected deployment as intended. The 71-table initial migration passed a rollback-only rehearsal on the actual PostgreSQL 18.7 server; after rollback, the public schema contained zero tables. The bootstrap release profile permits infrastructure readiness only and still requires explicit hash-bound approval. The worker Dockerfile pins PostgreSQL client major 18, with version assertions during build. Its Railway image build, actual bucket integration, provider authentication, backup restoration, native sync and security tests remain required before Native Cloud activation.

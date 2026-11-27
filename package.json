@@ -33,7 +33,7 @@
     "jose": "6.2.18",
     "pg": "^8.13.0",
     "prosemirror-model": "^1.25.0",
-    "sharp": "^0.34.0",
+    "sharp": "0.35.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {

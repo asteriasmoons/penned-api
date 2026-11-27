@@ -34,6 +34,7 @@ export default defineRailway((ctx)=>{
   ASYNC_API_WORKER_ENABLED:preserve(),
   WEBHOOK_WORKER_ENABLED:preserve(),
   BACKUP_ENABLED:preserve(),
+  BACKUP_PRUNE_ENABLED:preserve(),
   MONITORING_ENABLED:preserve(),
   INFRASTRUCTURE_READY_REQUIRED:preserve(),
   SYNC_CURSOR_KEY:preserve(),
@@ -50,17 +51,17 @@ export default defineRailway((ctx)=>{
  });
  const worker=service("Penned Worker",{
   build:"npm run build",
-  preDeploy:"npm run deploy:check && npm run db:check",
+  preDeploy:"npm run deploy:check && node scripts/wait-for-schema.mjs --environment",
   start:"npm run start:infrastructure-worker",
   healthcheck:"/ready",healthcheckTimeout:120,replicas:1,
   env:{...common,
-   RAILPACK_DEPLOY_APT_PACKAGES:"postgresql-client",
+   RAILWAY_DOCKERFILE_PATH:"deployment/railway/Dockerfile.worker",
    BACKUP_BUCKET:"${{Penned Backups.BUCKET}}",
    BACKUP_ENDPOINT:"${{Penned Backups.ENDPOINT}}",
    BACKUP_REGION:"${{Penned Backups.REGION}}",
    BACKUP_ACCESS_KEY_ID:"${{Penned Backups.ACCESS_KEY_ID}}",
    BACKUP_SECRET_ACCESS_KEY:"${{Penned Backups.SECRET_ACCESS_KEY}}",
-   BACKUP_BUCKET_PATH_STYLE:preserve(),BACKUP_ENCRYPTION_KEY:preserve(),BACKUP_INTERVAL_HOURS:preserve(),BACKUP_RETENTION_DAYS:preserve(),BACKUP_PRUNE_ENABLED:preserve(),
+   BACKUP_BUCKET_PATH_STYLE:preserve(),BACKUP_ENCRYPTION_KEY:preserve(),BACKUP_INTERVAL_HOURS:preserve(),BACKUP_RETENTION_DAYS:preserve(),
    MONITOR_API_ORIGIN:preserve(),MONITOR_INTERVAL_SECONDS:preserve(),MONITOR_FAILURE_THRESHOLD:preserve(),MONITOR_QUEUE_LAG_SECONDS:preserve(),MONITOR_BACKUP_GRACE_HOURS:preserve(),MONITOR_ALERT_COOLDOWN_SECONDS:preserve(),MONITOR_ALERT_URL:preserve(),MONITOR_ALERT_TOKEN:preserve()}
  });
  // Deliberately no domains or GitHub sources: choose them explicitly during

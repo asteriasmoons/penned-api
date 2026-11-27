@@ -25,3 +25,18 @@ test('replacement preserves block identities and updates every matching file pay
  assert.deepEqual(next.content.map(n=>n.attrs.file.relativePath),['new','new']);
  assert.equal(root.content[0].attrs.file.relativePath,'old');
 });
+
+test('patched image library creates and inspects a real bounded PNG preview',async()=>{
+ const {default:sharp}=await import('sharp');
+ const {Readable}=await import('node:stream');
+ const {stageStream}=await import('../dist/attachment-input.js');
+ const {inspectMedia,makePreview}=await import('../dist/attachment-preview.js');
+ const input=await sharp({create:{width:1200,height:600,channels:3,background:'#f09'}}).png().toBuffer();
+ const staged=await stageStream(Readable.from([input]),'fixture.png','image/png');
+ let preview;
+ try{
+  const media=await inspectMedia(staged);assert.equal(media.kind,'image');assert.equal(media.width,1200);
+  preview=await makePreview(staged,media);assert.equal(preview.status,'ready');
+  const meta=await sharp(preview.file.source).metadata();assert.equal(meta.width,1000);assert.equal(meta.height,500);
+ }finally{await preview?.file?.dispose();await staged.dispose();}
+});
