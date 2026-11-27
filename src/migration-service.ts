@@ -227,7 +227,7 @@ export async function commitMigration(db:PoolClient,s:AccountScope,bucket:Bucket
   const row=item.row;
   await setEditClock(db,await nativeEditClock(db,s,id,row.changedAt),true);
   if(row.resource==='documents'||row.resource==='templates'||row.resource==='documentSnapshots'){
-   const p=row.payload!;const root=validateContent(p.tipTapJSON as NodeJSON,true);
+   const p=row.payload!;const root=validateContent(p.tipTapJSON as NodeJSON,true,{historicalSnapshot:j.kind==='legacy'&&row.resource==='documentSnapshots'});
    if(stable(root)!==stable(p.tipTapJSON))throw new AccessError(422,'migration_content_identity_missing');
    if(row.resource==='documents'){
     const daily=p.dailyNoteDate,space=p.spaceID;

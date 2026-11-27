@@ -11,7 +11,7 @@ const attrs=(a:Attributes)=>Object.fromEntries(Object.entries(a).map(([k,v])=>[k
 const schema=new Schema({topNode:catalog.topNode,nodes:Object.fromEntries(Object.entries(catalog.nodes).map(([name,v])=>[name,{content:v.content,group:v.group,inline:v.inline,atom:v.atom,marks:v.marks??undefined,attrs:attrs(v.attrs)} as NodeSpec])),marks:Object.fromEntries(Object.entries(catalog.marks).map(([name,v])=>[name,{group:v.group,excludes:v.excludes??undefined,attrs:attrs(v.attrs)} as MarkSpec]))});
 export function walk(root:NodeJSON,fn:(node:NodeJSON)=>void){fn(root);for(const child of root.content??[])walk(child,fn);}
 export const hasComponents=(root:NodeJSON)=>{let found=false;walk(root,n=>{if(n.type==='templateComponent')found=true;});return found;};
-export function validateContent(input:NodeJSON,allowComponents:boolean):NodeJSON {
+export function validateContent(input:NodeJSON,allowComponents:boolean,options:{historicalSnapshot?:boolean}={}):NodeJSON {
  const root=structuredClone(input);let size=0;
  function inspect(n:NodeJSON,depth:number) {
   if(!n||typeof n!=='object'||depth>128||++size>100000||!Object.hasOwn(catalog.nodes,n.type))throw new AccessError(422,'invalid_editor_node');
@@ -34,7 +34,11 @@ export function validateContent(input:NodeJSON,allowComponents:boolean):NodeJSON
     if(d.kind==='multiSelect'&&(!Array.isArray(response)||response.some(id=>!choices.some((c:any)=>c.id===id))))throw new AccessError(422,'invalid_component_response');
    }
   }
-  if(Object.hasOwn(spec.attrs,'id')&&n.type!=='doc'&&n.type!=='text'){
+  // Older native builds assigned stable IDs to inline hard breaks. Preserve them,
+  // but do not synthesize IDs for modern hard breaks that have none.
+  if(n.type==='hardBreak'){
+   const id=n.attrs?.id;if(id!=null&&(typeof id!=='string'||!id.length||id.length>256))throw new AccessError(422,'invalid_block_id');
+  }else if(Object.hasOwn(spec.attrs,'id')&&n.type!=='doc'&&n.type!=='text'){
    n.attrs??={};if(n.attrs.id==null||n.attrs.id==='')n.attrs.id=newResourceID();
    if(typeof n.attrs.id!=='string'||n.attrs.id.length>256)throw new AccessError(422,'invalid_block_id');
   }
@@ -46,7 +50,9 @@ export function validateContent(input:NodeJSON,allowComponents:boolean):NodeJSON
   for(const child of n.content??[])inspect(child,depth+1);
  }
  inspect(root,0);
- try{if(root.type!=='doc')throw Error('root');schema.nodeFromJSON(root).check();indexBlocks(root);}catch{throw new AccessError(422,'invalid_editor_structure');}
+ // Historical snapshots are immutable recovery records. Native restore already
+ // normalizes duplicate IDs; do not rewrite archived bytes during migration.
+ try{if(root.type!=='doc')throw Error('root');schema.nodeFromJSON(root).check();try{indexBlocks(root);}catch(e){if(!options.historicalSnapshot||!(e instanceof Error)||e.message!=='duplicate_block_id')throw e;}}catch{throw new AccessError(422,'invalid_editor_structure');}
  return root;
 }
 export function emptyContent(){return validateContent({type:'doc',content:[{type:'paragraph'}]},false);}

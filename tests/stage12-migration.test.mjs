@@ -140,3 +140,24 @@ test('verified legacy cutover is account-wide, not device-local, and excludes na
   assert.equal((await status(await login('cutover-marker-fixture','ios'))).legacyMigrationCommitted,true);
  }finally{await db.close();}
 });
+
+
+test('legacy hard breaks retain authored IDs while modern ID-less breaks remain unchanged',async()=>{
+ const {validateContent}=await import('../dist/resource-content.js');
+ const content={type:'doc',content:[{type:'paragraph',attrs:{id:'legacy-paragraph'},content:[{type:'text',text:'first'},{type:'hardBreak',attrs:{id:'legacy-line-break',placeholderEnabled:false,placeholderGuidance:null}},{type:'text',text:'second'},{type:'hardBreak'},{type:'text',text:'third'}]}]};
+ assert.deepEqual(validateContent(content,true),content);
+ const bad=structuredClone(content);bad.content[0].content[1].attrs.id=42;
+ assert.throws(()=>validateContent(bad,true),{code:'invalid_block_id'});
+ const unknown=structuredClone(content);unknown.content[0].content[1].attrs.unrecognized=true;
+ assert.throws(()=>validateContent(unknown,true),{code:'unknown_editor_attribute'});
+});
+
+
+test('historical snapshot import preserves duplicate IDs without relaxing active editor validation',async()=>{
+ const {validateContent}=await import('../dist/resource-content.js');
+ const root={type:'doc',content:[{type:'paragraph',attrs:{id:'repeated'},content:[{type:'text',text:'first'}]},{type:'paragraph',attrs:{id:'repeated'},content:[{type:'text',text:'second'}]}]};
+ assert.throws(()=>validateContent(root,true),{code:'invalid_editor_structure'});
+ assert.deepEqual(validateContent(root,true,{historicalSnapshot:true}),root);
+ const malformed=structuredClone(root);malformed.content[1].content=[{type:'paragraph',attrs:{id:'nested'}}];
+ assert.throws(()=>validateContent(malformed,true,{historicalSnapshot:true}),{code:'invalid_editor_structure'});
+});
