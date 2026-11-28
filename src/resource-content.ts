@@ -58,10 +58,11 @@ export function validateContent(input:NodeJSON,allowComponents:boolean,options:{
 export function emptyContent(){return validateContent({type:'doc',content:[{type:'paragraph'}]},false);}
 export function analyzeContent(root:NodeJSON) {
  const fragments:string[]=[];
- const bearing=new Set(['paragraph','caption','heading','blockquote','callout','plainCallout','iconCallout','listItem','taskItem','toggleItem','inlineProperty','templateComponent','attachment','richLink']);
+ const bearing=new Set(['paragraph','caption','heading','blockquote','callout','plainCallout','iconCallout','listItem','taskItem','toggleItem','inlineProperty','templateComponent','attachment','richLink','mermaidDiagram']);
  function contentText(n:NodeJSON):string{
   const a=n.attrs??{},children=(n.content??[]).map(contentText).filter(Boolean).join(' ');
   if(n.type==='text')return n.text??'';
+  if(n.type==='mermaidDiagram')return typeof a.source==='string'?a.source:'';
   if(n.type==='inlineTag')return '#'+String(a.name??'');
   if(n.type==='attachment')return String((a.file as any)?.name??'');
   if(n.type==='templateComponent'){const d=a.definition as any;if(!d)return '';const ids=Array.isArray(a.response)?a.response:[a.response];return [d.label,...(typeof a.response==='number'?[String(a.response)]:(d.choices??[]).filter((c:any)=>ids.includes(c.id)).map((c:any)=>c.label))].filter(Boolean).join(' ');}

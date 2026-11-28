@@ -1627,6 +1627,66 @@
         }
       }
     },
+    "mermaidDiagram": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "theme": {
+          "default": "auto"
+        },
+        "displayMode": {
+          "default": "preview"
+        },
+        "backgroundColor": {
+          "default": "transparent"
+        },
+        "borderColor": {
+          "default": "transparent"
+        },
+        "borderWidth": {
+          "default": 0
+        },
+        "cornerRadius": {
+          "default": 8
+        },
+        "padding": {
+          "default": 8
+        },
+        "width": {
+          "default": 100
+        },
+        "height": {
+          "default": 0
+        },
+        "alignment": {
+          "default": "center"
+        },
+        "source": {
+          "default": ""
+        }
+      }
+    },
     "codeBlock": {
       "content": "text*",
       "group": "block",
