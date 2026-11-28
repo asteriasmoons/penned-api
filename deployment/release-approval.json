@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "native",
-  "releaseID": "penned-secondary-adoption-2026-11-27",
-  "verifiedAt": "2026-11-27T17:18:19.604337+00:00",
+  "releaseID": "penned-mermaid-2026-11-28",
+  "verifiedAt": "2026-11-28T16:02:55.0888917Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/field-mappings.json": "fde30e72d0bfd672cbd7cd26d1a311fe598912afa4d810b7d669ccf863e8e32c",
@@ -69,7 +69,7 @@
     "src/documentation-service.ts": "1f45fc00c173a2cde4e2676b494c45c64f16506a7af3975a002b31f9e3ccc8bb",
     "src/documents.ts": "1e8dad2cbbd0ad8b00f24a7d84e8c51a1fc9a550f733e3635882275aafdd4faf",
     "src/editor/blocks.ts": "e6d0151d0a68bcaa5bd26e0ce2d7ea6fcfabb4b6640c71e52c98b1f2753dd32e",
-    "src/editor/registered-schema.json": "a777fe84692794eca8fb1ad7718e89eff4980c59bec55b94744ec7ad97fe62ef",
+    "src/editor/registered-schema.json": "dbf99e56efdfc3f4e23a166aea1e9f91f7b59ae2f1cd16c08bcef7b399745476",
     "src/infrastructure-backup-cli.ts": "521ab70734cf781ff6ea711bc79d29455368de75b8e4d4ffa3bcc518c3da2de9",
     "src/infrastructure-backup.ts": "1e3ddc8cd5e3cbd4a9e2e3d6f98e69517737a0e1d332d16eb5d4ceb07bf34b0e",
     "src/infrastructure-health.ts": "de023684092bd1e66e018e2dbd866c50e1c785ca20ca57575bf1399e8d94865d",
@@ -83,7 +83,7 @@
     "src/migration-service.ts": "69edbe65e55f8d4b53148bc48c94d581916844888d065a23a1fcdc4c7a8690ce",
     "src/resource-clone.ts": "3213643805565a4d0b4ac0ac801a9044221d5b303f2f24888fb52aaf2b7ed345",
     "src/resource-collections.ts": "4f8119854e4707e999bbbacd6e87212864d1da946fc6a4cdf7ac7dc787d86f5d",
-    "src/resource-content.ts": "58d2f75797beb8f57ea17cf20ab05fbf46df4d56be49fab0fa24b13d121d9ce0",
+    "src/resource-content.ts": "13b08899193e239e6701f445603f09f18279fb2436dcd9e05be4dba7fc3d2d60",
     "src/resource-documents.ts": "442d73ae1be0a7c0356dfbae267785bffa451b8bb52ae6420efb7cb5919944c8",
     "src/resource-folders.ts": "086e39d045cf7bb3caae442b5733768607faf4abc3a9b395f973a7aab22b9f12",
     "src/resource-history.ts": "2e100e7cf6805130ca461c68ea2640d1729362050b912da94ed02a6e97ed97a2",
@@ -115,6 +115,7 @@
     "tests/documentation.test.mjs": "7803a3a28ce8e0e1bf7e26f08c64b0889fbdbf13bd6737d4a0cf622bdbf12175",
     "tests/http.test.mjs": "64226d5c6be988fe354921da1c44589de30e7b08b714feae962779a140e52c71",
     "tests/infrastructure.test.mjs": "acfce96caa391f4d7341ce41c67ccc53bd88298a4b87eb938c6a5672c5af04e3",
+    "tests/mermaid-content.test.mjs": "dac1ebfbc16321d7311dbb7f34b73036527943d6f4c10f3a8fb8f8a03aaa5bdb",
     "tests/migration.test.mjs": "cc612046dad795c2458233f647fdb3605be857f1adce25a4932296b96dfa0848",
     "tests/playground.test.mjs": "f2680027e2a2c283ec98fff1de8108714e3cf49251aaf3d3b701281d0944471c",
     "tests/production-migration.test.mjs": "6585d6f6fde7f19bba3a95d53e54e5823f157784a0df62dfab0b70ae67c35191",
@@ -126,5 +127,5 @@
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "82 backend tests passed. Account-scoped verified legacy receipt, single legacy commit guard, conditional native row bases, pre-cutover snapshot rejection, shared task references and tags cleaned before document deletion. No database schema or feature flag change."
+  "note": "83 backend tests passed, zero failures and zero skips, on verified commit 0256a2c3454c96043c8ebc8b68bddf8723f2dff5 (GitHub Actions run 46162991969). Mermaid block schema, source indexing, sync validation and independent cloning. Existing native profile and migration approval unchanged."
 }
