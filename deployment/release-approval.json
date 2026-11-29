@@ -1,8 +1,8 @@
 {
   "approved": true,
-  "profile": "native",
-  "releaseID": "penned-automation-tables-2026-11-29",
-  "verifiedAt": "2026-11-29T22:29:36.963Z",
+  "profile": "connect",
+  "releaseID": "penned-connect-enable-2026-11-29",
+  "verifiedAt": "2026-11-29T23:26:31.598Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/automation.sql": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88",
