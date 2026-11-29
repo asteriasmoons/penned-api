@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc && cp src/auth/*.json dist/auth/ && cp src/editor/*.json dist/editor/ && cp src/api/*.json dist/api/ && cp src/api/playground.js dist/api/ && cp src/migration-schema.json dist/ && node scripts/export-contracts.mjs",
+    "build": "tsc && cp src/auth/*.json dist/auth/ && cp src/editor/*.json dist/editor/ && cp src/api/*.json dist/api/ && cp src/api/playground.js dist/api/ && cp src/automation/*.json dist/automation/ && cp src/migration-schema.json dist/ && node scripts/export-contracts.mjs",
     "start": "node dist/server.js",
     "start:worker": "node dist/api/worker.js",
     "start:attachment-cleanup": "node dist/attachment-worker.js",

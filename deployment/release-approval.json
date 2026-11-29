@@ -2,7 +2,7 @@
   "approved": true,
   "profile": "native",
   "releaseID": "penned-automation-tables-2026-11-29",
-  "verifiedAt": "2026-11-29T22:20:33.168Z",
+  "verifiedAt": "2026-11-29T22:29:36.963Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/automation.sql": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88",
@@ -23,7 +23,7 @@
     "deployment/railway/validation-plan.json": "7285eb218b592c124e8565434b5ddf39211a218e0b8610aebe01b3cd73700a61",
     "deployment/railway/worker.env.example": "325d47fdb3b5b5f038ed8e69995382d139b0f7b53bf490062534793acb2d28db",
     "package-lock.json": "3ea4c7817827216fd62c0a6599f790f02dd4821595e110b91eb408408f477010",
-    "package.json": "65d9e3d80eccd2110c63265e8ae4aa5a901903c9ca6099d031189c4a1a0e7d24",
+    "package.json": "1bc75675af50701b3a12f279e12d9f90a06e2e6c05f8017f325949ececdb2d9b",
     "scripts/export-contracts.mjs": "98e231c9d5ef27b3cd9963898f637e7c5002960c381cc0d0ee39797a0c922710",
     "scripts/migrate.mjs": "3e61177ef477506bb249dddd393c5a0cb5eb238bde1f03944e13f50dc06615ef",
     "scripts/migration-core.mjs": "f132dc721c20490ba64797bd5265c68e032f3c24eadf2968cd20e3fc0abfc435",
