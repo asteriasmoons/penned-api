@@ -5,8 +5,12 @@
     {
       "file": "0001_initial_schema.sql",
       "sha256": "269f1d3bb4048eaf9c44f6357e65e2ec4e9eb1a216b12512b2a335dd7fa53603"
+    },
+    {
+      "file": "0002_automation.sql",
+      "sha256": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88"
     }
   ],
   "sourceReviewSHA256": "c96ebb42b5b5c4aae7ee3e48e69f789d60e1999a58931a87f5c9175f37ff909a",
-  "note": "Owner authorized initial infrastructure-only installation after verified PostgreSQL 18.7 rollback rehearsal. No CloudKit import or native feature activation."
+  "note": "Owner authorized initial infrastructure install (0001) and additive automation feature tables (0002)."
 }

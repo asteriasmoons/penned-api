@@ -14,6 +14,7 @@ import {registerMigrationRoutes} from './migration-routes.js';
 import {registerDocumentationRoutes} from './documentation-routes.js';
 import {validateFeatureFlags} from './infrastructure-policy.js';
 import {readiness,installMonitoring} from './infrastructure-health.js';
+import {registerAutomation} from './automation-integration/integration.js';
 validateFeatureFlags();
 const app=Fastify({disableRequestLogging:true,logger:{redact:['req.headers.authorization','req.headers.cookie','req.headers["x-penned-playground-target"]','res.headers["set-cookie"]']},bodyLimit:1048576});
 app.setErrorHandler((error,request,reply)=>{
@@ -28,6 +29,7 @@ if(process.env.CONNECT_ENABLED==='true')registerConnectionRoutes(app);
 await app.register(multipart,{attachFieldsToBody:false});
 const bucket=process.env.BUCKET?railwayBucket():undefined;
 const services={...(bucket?attachmentServices(bucket):{}),readChanges:externalChanges,purgeDocument};
+registerAutomation(app,services);
 await registerSyncRoutes(app,services);
 registerMigrationRoutes(app,bucket);
 if(process.env.CONNECT_ENABLED==='true'){registerRoutes(app,services);registerDocumentationRoutes(app,services);}

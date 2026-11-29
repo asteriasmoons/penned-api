@@ -51,11 +51,12 @@ export function independentContent(input:NodeJSON,pages:IDMap,collections:IDMap,
  });
  return replaceMapped(root,assets) as NodeJSON;
 }
-async function copyCollections(db:PoolClient,s:ResourceScope,docs:IDMap){
+export async function copyCollections(db:PoolClient,s:ResourceScope,docs:IDMap,selected?:Set<string>){
  const collectionIDs:IDMap=new Map(),fieldIDs:IDMap=new Map();
  const sources=await db.query('SELECT * FROM collections WHERE "documentID"=ANY($1::text[])',[Array.from(docs.keys())]);
  if(sources.rowCount)requireGrant(s,'collections','write');
  for(const c of sources.rows){
+  if(selected&&!selected.has(c.id))continue;
   const id=newResourceID();collectionIDs.set(c.id,id);
   const views=(await db.query('SELECT * FROM "collectionViews" WHERE "collectionID"=$1 ORDER BY position,id',[c.id])).rows;
   const viewIDs:IDMap=new Map(views.map(v=>[v.id,newResourceID()]));
@@ -70,6 +71,7 @@ async function copyCollections(db:PoolClient,s:ResourceScope,docs:IDMap){
   }
  }
  for(const [oldID,newID] of docs){
+  if(oldID===newID)continue;
   const membership=(await db.query('SELECT * FROM "collectionEntries" WHERE "documentID"=$1',[oldID])).rows[0];if(!membership)continue;
   requireGrant(s,'collections','write');const destination=collectionIDs.get(membership.collectionID)??membership.collectionID;
   const valid=await db.query('SELECT 1 FROM collections c JOIN documents d ON d."parentDocumentID"=c."documentID" WHERE c.id=$1 AND d.id=$2',[destination,newID]);if(!valid.rowCount)continue;

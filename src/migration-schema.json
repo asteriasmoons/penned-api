@@ -1,4 +1,17 @@
 {
+  "automation_shortcuts": {
+    "keys": [
+      "id"
+    ],
+    "types": {
+      "id": "text",
+      "space_id": "text",
+      "definition": "jsonb",
+      "revision": "bigint",
+      "created_at": "timestamptz",
+      "updated_at": "timestamptz"
+    }
+  },
   "spaces": {
     "keys": [
       "id"

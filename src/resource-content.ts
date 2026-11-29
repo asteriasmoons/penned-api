@@ -45,6 +45,13 @@ export function validateContent(input:NodeJSON,allowComponents:boolean,options:{
   for(const mark of n.marks??[]){
    const m=mark as {type:string;attrs?:Record<string,unknown>};
    if(!m||!Object.hasOwn(catalog.marks,m.type)||Object.keys(m.attrs??{}).some(k=>!Object.hasOwn(catalog.marks[m.type].attrs,k)))throw new AccessError(422,'invalid_editor_mark');
+   if(m.type==='inlineFormat'){
+    const {highlight,fontFamily,fontSize,verticalAlign}=m.attrs??{};
+    if((highlight!=null&&(typeof highlight!=='string'||!/^#[0-9a-f]{6}$/i.test(highlight)))||
+       (fontFamily!=null&&(typeof fontFamily!=='string'||fontFamily.length>160||!/^[\p{L}\p{N} ,'"_-]+$/u.test(fontFamily)))||
+       (fontSize!=null&&(typeof fontSize!=='number'||!Number.isFinite(fontSize)||fontSize<6||fontSize>96))||
+       (verticalAlign!=null&&verticalAlign!=='sub'&&verticalAlign!=='super'))throw new AccessError(422,'invalid_inline_format');
+   }
   }
   if(n.content&&!Array.isArray(n.content))throw new AccessError(422,'invalid_editor_content');
   for(const child of n.content??[])inspect(child,depth+1);

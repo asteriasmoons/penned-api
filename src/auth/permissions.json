@@ -9,6 +9,11 @@
     "read_write"
   ],
   "categories": {
+    "shortcuts": [
+      "read",
+      "write",
+      "read_write"
+    ],
     "documents": [
       "read",
       "write",

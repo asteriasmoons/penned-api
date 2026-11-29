@@ -2175,6 +2175,42 @@
           "default": ""
         }
       }
+    },
+    "automationButton": {
+      "content": "",
+      "group": "block",
+      "inline": false,
+      "atom": true,
+      "marks": null,
+      "attrs": {
+        "placeholderEnabled": {
+          "default": false
+        },
+        "placeholderGuidance": {
+          "default": null
+        },
+        "placeholderProjection": {
+          "default": false
+        },
+        "id": {
+          "default": null
+        },
+        "textAlign": {
+          "default": null
+        },
+        "indent": {
+          "default": 0
+        },
+        "configuration": {
+          "default": {
+            "schemaVersion": 1,
+            "mode": "linked",
+            "shortcutID": null,
+            "inputs": {},
+            "appearance": {}
+          }
+        }
+      }
     }
   },
   "marks": {
@@ -2198,6 +2234,24 @@
           "default": null
         },
         "title": {
+          "default": null
+        }
+      }
+    },
+    "inlineFormat": {
+      "group": "",
+      "excludes": null,
+      "attrs": {
+        "highlight": {
+          "default": null
+        },
+        "fontFamily": {
+          "default": null
+        },
+        "fontSize": {
+          "default": null
+        },
+        "verticalAlign": {
           "default": null
         }
       }

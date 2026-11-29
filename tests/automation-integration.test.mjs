@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {randomUUID,createHash} from 'node:crypto';
+import {PGlite} from '@electric-sql/pglite';
+import Fastify from 'fastify';
+
+test('native account actions preserve content, revisions, task identity, idempotency and the existing sync ledger',async()=>{
+ process.env.DATABASE_URL='postgres://fixture:fixture@127.0.0.1:1/fixture';
+ const {registerAutomation}=await import('../dist/automation-integration/integration.js');
+ const {AccessError}=await import('../dist/auth/authorization.js');
+ const {pool}=await import('../dist/database.js');
+ const {createDocument}=await import('../dist/resource-documents.js');
+ const {runDomainAction}=await import('../dist/automation-integration/domain.js');
+ const db=new PGlite(),app=Fastify({logger:false});
+ try{
+  await db.exec(readFileSync(new URL('../database/schema.review.sql',import.meta.url),'utf8').replace(/ROLLBACK;\s*$/,'COMMIT;'));
+  await db.exec(readFileSync(new URL('../database/automation.sql',import.meta.url),'utf8'));
+  const owner='fixture-owner',library='fixture-library',space='fixture-space',device='fixture-device';
+  const token='pna_'+'a'.repeat(43),sha=v=>createHash('sha256').update(v).digest('hex');
+  await db.query('INSERT INTO libraries(id,"ownerKey","createdAt") VALUES($1,$2,now())',[library,owner]);
+  await db.query('INSERT INTO accounts(owner_key,purchase_token) VALUES($1,$2)',[owner,randomUUID()]);
+  await db.query('INSERT INTO devices(id,owner_key,platform) VALUES($1,$2,$3)',[device,owner,'ios']);
+  await db.query("INSERT INTO account_sessions(id,owner_key,device_id,token_digest,refresh_digest,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '15 minutes')",['session',owner,device,sha(token),sha('refresh')]);
+  for(const id of [space,'other-space'])await db.query('INSERT INTO spaces(id,"libraryID",title,"createdAt","updatedAt") VALUES($1,$2,$3,now(),now())',[id,library,id]);
+  const permissions=Object.fromEntries(['documents','blocks','folders','tasks','collections','attachments','tags','templates','shortcuts'].map(k=>[k,'read_write']));
+  const scope={libraryID:library,spaceID:space,permissions};
+  const run=fn=>db.transaction(fn);
+  const doc=await run(tx=>createDocument(tx,scope,{title:'Source',tipTapJSON:{type:'doc',content:[{type:'paragraph',attrs:{id:'paragraph'},content:[{type:'text',text:'Preserve this',marks:[{type:'bold'}]}]}]}}));
+  app.setErrorHandler((e,_req,reply)=>reply.code(e instanceof AccessError?e.status:500).send({error:{code:e.code??e.message}}));
+  registerAutomation(app,{},run);
+  const call=(actionID,parameters,key=randomUUID())=>app.inject({method:'POST',url:'/internal/automation/spaces/'+space+'/action',headers:{authorization:'Bearer '+token},payload:{actionID,parameters,idempotencyKey:key,executionID:'run',shortcutID:'shortcut',stepID:'step',invocationID:'call'}});
+  let result=await call('blocks.duplicate',{documentID:doc.id,blockID:'paragraph'},'duplicate-once');assert.equal(result.statusCode,200,result.body);const copied=result.json().data.id;
+  result=await call('blocks.duplicate',{documentID:doc.id,blockID:'paragraph'},'duplicate-once');assert.equal(result.json().data.id,copied);
+  let row=(await db.query('SELECT * FROM documents WHERE id=$1',[doc.id])).rows[0];assert.equal(row.tipTapJSON.content.length,2);assert.deepEqual(row.tipTapJSON.content[1].content,row.tipTapJSON.content[0].content);
+  result=await call('blocks.nestedPage',{documentID:doc.id,title:'Child'});assert.equal(result.statusCode,200,result.body);const child=result.json().data.id;
+  row=(await db.query('SELECT * FROM documents WHERE id=$1',[doc.id])).rows[0];assert.equal(row.tipTapJSON.content.at(-1).attrs.documentID,child);
+  result=await call('organization.addTag',{documentID:doc.id,tag:'test'});assert.equal(result.statusCode,200,result.body);
+  assert.equal(Number((await db.query('SELECT count(*) FROM "documentTagOccurrences" WHERE "documentID"=$1',[doc.id])).rows[0].count),1);
+  result=await call('organization.removeTag',{documentID:doc.id,tag:'test'});assert.equal(result.statusCode,200,result.body);
+  assert.equal(Number((await db.query('SELECT count(*) FROM "documentTagOccurrences" WHERE "documentID"=$1',[doc.id])).rows[0].count),0);
+  result=await call('documents.archive',{documentID:child,archived:true});assert.equal(result.statusCode,200,result.body);assert.equal((await db.query('SELECT "isArchived" FROM documents WHERE id=$1',[child])).rows[0].isArchived,true);
+  const shortcut={id:'shortcut',schemaVersion:1,spaceID:space,name:'Fixture',description:'',type:'standard',appearance:{},folderID:null,tags:[],favorite:false,inputs:[],outputs:[],outputBindings:{},steps:[],settings:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),revision:'1'};
+  const saved=await app.inject({method:'POST',url:'/internal/automation/spaces/'+space+'/shortcuts',headers:{authorization:'Bearer '+token},payload:shortcut});assert.equal(saved.statusCode,200,saved.body);
+  const changes=(await db.query("SELECT resource,payload FROM sync_records WHERE resource='automation_shortcuts' AND library_id=$1",[library])).rows;assert.equal(changes.length,1);assert.equal(changes[0].payload.definition.id,'shortcut');
+  const foreign=await app.inject({method:'GET',url:'/internal/automation/spaces/other-space/shortcuts/shortcut',headers:{authorization:'Bearer '+token}});assert.equal(foreign.statusCode,404,foreign.body);
+  assert.equal((await call('documents.lock',{documentID:doc.id})).statusCode,422);
+  const meta=(await db.query('SELECT count(*) FROM automation_action_receipts')).rows[0];assert.ok(Number(meta.count)>=6);
+ }finally{await app.close();await db.close();await pool.end();}
+});
