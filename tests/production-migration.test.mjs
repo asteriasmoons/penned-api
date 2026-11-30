@@ -13,7 +13,7 @@ const adapter=db=>({query:(sql,args)=>db.query(sql,args),execute:sql=>db.exec(sq
 test('initial candidate preserves the reviewed schema body and checksum regardless of release approval',()=>{
  const manifest=JSON.parse(readFileSync(join(root,'deployment/migrations/manifest.json'),'utf8'));
  assert.equal(typeof manifest.approved,'boolean');
- assert.equal(manifest.migrations.length,1);
+ assert.equal(manifest.migrations[0].file,'0001_initial_schema.sql');
  const [plan]=loadMigrationPlan(root,manifest);
  const reviewed=readFileSync(join(root,'database/schema.review.sql'),'utf8');
  const body=reviewed.replace(/^-- REVIEW ONLY:[^\n]*\n\s*BEGIN;\s*/,'').replace(/\s*ROLLBACK;\s*$/,'').trim();
@@ -46,13 +46,13 @@ test('initial migration creates the full schema, records its checksum, replays s
   const plan=loadMigrationPlan(root,manifest);
   await assert.rejects(applyMigrationPlan(adapter(db),plan,{checkOnly:true}),/not completed|history/i);
   const applied=await applyMigrationPlan(adapter(db),plan);
-  assert.equal(applied.applied,1);
+  assert.equal(applied.applied,plan.length);
   assert.equal((await applyMigrationPlan(adapter(db),plan)).applied,0);
   assert.equal((await applyMigrationPlan(adapter(db),plan,{checkOnly:true})).applied,0);
   const tables=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname='public'")).rows.map(r=>r.tablename);
   for(const t of ['libraries','accounts','documents','attachments','sync_records','sync_device_state','library_migrations','infrastructure_backups','penned_schema_migrations'])assert.ok(tables.includes(t),t);
-  const expected=(await db.query('SELECT id,sha256 FROM penned_schema_migrations')).rows;
-  assert.deepEqual(expected,[{id:plan[0].file,sha256:plan[0].sha256}]);
+  const expected=(await db.query('SELECT id,sha256 FROM penned_schema_migrations ORDER BY id')).rows;
+  assert.deepEqual(expected,plan.map(m=>({id:m.file,sha256:m.sha256})));
   for(const result of await db.exec(readFileSync(join(root,'database/integrity-checks.sql'),'utf8')))assert.deepEqual(result.rows,[]);
   await db.query("UPDATE penned_schema_migrations SET sha256=$1",['a'.repeat(64)]);
   await assert.rejects(applyMigrationPlan(adapter(db),plan,{checkOnly:true}),/history/i);

@@ -28,6 +28,9 @@ test('bootstrap approval permits only infrastructure readiness, rejects missing 
   assert.deepEqual(Object.entries(profile).filter(([,v])=>v==='true').map(([k])=>k),['INFRASTRUCTURE_READY_REQUIRED']);
   const run=extra=>spawnSync(process.execPath,[join(dir,'scripts/release-check.mjs'),'--environment'],{encoding:'utf8',env:{...profile,...extra}});
   save('deployment/release-approval.json',{approved:false});assert.notEqual(run({}).status,0);
+  // This fixture exercises the infrastructure-only profile, not the Connect release.
+  save('src/api/routes.json',json('src/api/routes.json').map(r=>({...r,register:false})));
+  save('src/auth/policies.json',Object.fromEntries(Object.entries(json('src/auth/policies.json')).map(([id,p])=>[id,{...p,enabled:false}])));
   save('deployment/migrations/manifest.json',{...json('deployment/migrations/manifest.json'),approved:true});
   const sha256=Object.fromEntries(requiredReleaseFiles(dir).map(n=>[n,createHash('sha256').update(readFileSync(join(dir,n))).digest('hex')]));
   save('deployment/release-approval.json',{approved:true,profile:'bootstrap',releaseID:'test-only',verifiedAt:'2026-01-01T00:00:00Z',sha256});

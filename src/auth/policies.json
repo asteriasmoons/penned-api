@@ -1,6 +1,6 @@
 {
   "get_v1_space": {
-    "enabled": false,
+    "enabled": true,
     "availability": "metadata",
     "requirements": [],
     "scope": "space",
@@ -9,7 +9,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_capabilities": {
-    "enabled": false,
+    "enabled": true,
     "availability": "metadata",
     "requirements": [],
     "scope": "space",
@@ -18,7 +18,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_me": {
-    "enabled": false,
+    "enabled": true,
     "availability": "metadata",
     "requirements": [],
     "scope": "space",
@@ -27,7 +27,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -41,7 +41,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -55,7 +55,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_documents": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -69,7 +69,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_documents_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -83,7 +83,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_documents_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -97,7 +97,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_documents_id_tree": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -111,7 +111,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_documents_id_duplicate": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -125,7 +125,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_documents_id_move": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -139,7 +139,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_documents_id_restore": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -153,7 +153,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_documents_id_revisions": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -167,7 +167,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_id_revisions_revisionId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -185,7 +185,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_documents_id_revisions_revisionId_restore": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -203,7 +203,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_documents_documentId_blocks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -221,7 +221,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_documentId_blocks_tree": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -239,7 +239,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_documentId_blocks_blockId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -257,7 +257,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_documents_documentId_blocks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -275,7 +275,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_documents_documentId_blocks_blockId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -293,7 +293,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_documents_documentId_blocks_blockId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -311,7 +311,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_documents_documentId_blocks_blockId_move": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -329,7 +329,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_documents_documentId_blocks_batch": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -347,7 +347,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_folders": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -361,7 +361,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_folders_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -375,7 +375,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_folders": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -389,7 +389,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_folders_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -403,7 +403,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_folders_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -417,7 +417,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_folders_id_children": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -431,7 +431,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_folders_id_move": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -445,7 +445,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_daily_notes": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -463,7 +463,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_daily_notes_date": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -481,7 +481,7 @@
     "minimalWriteResponse": false
   },
   "put_v1_daily_notes_date": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -499,7 +499,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_daily_notes_date": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -517,7 +517,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_daily_notes_date": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -535,7 +535,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_daily_notes_settings": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -553,7 +553,7 @@
     "minimalWriteResponse": false
   },
   "put_v1_daily_notes_settings": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -571,7 +571,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_tasks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -589,7 +589,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_tasks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -607,7 +607,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_tasks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -625,7 +625,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_tasks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -643,7 +643,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_tasks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -661,7 +661,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_tasks_id_occurrences": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -679,7 +679,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_tasks_id_complete": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -697,7 +697,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_tasks_id_skip": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -715,7 +715,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_tasks_id_reopen": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -733,7 +733,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_tasks_id_source": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -751,7 +751,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_templates": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -765,7 +765,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_templates_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -779,7 +779,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_templates": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -793,7 +793,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_templates_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -807,7 +807,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_templates_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -821,7 +821,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_templates_categories": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -835,7 +835,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_templates_id_blocks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -849,7 +849,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_templates_id_instantiate": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -867,7 +867,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_templates_id_save_copy": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -881,7 +881,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_templates_id_tree": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -895,7 +895,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_styles": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -945,7 +945,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_styles_id_apply": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -972,7 +972,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_collections": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -990,7 +990,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_collections_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1008,7 +1008,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_collections": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1026,7 +1026,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_collections_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1044,7 +1044,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_collections_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1062,7 +1062,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_fields": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1080,7 +1080,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_collections_id_fields": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1098,7 +1098,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_fields_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1116,7 +1116,7 @@
     "minimalWriteResponse": false
   },
   "patch_v1_collections_id_fields_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1134,7 +1134,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_collections_id_fields_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1152,7 +1152,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_views": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1170,7 +1170,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_collections_id_views": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1188,7 +1188,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_views_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1206,7 +1206,7 @@
     "minimalWriteResponse": false
   },
   "patch_v1_collections_id_views_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1224,7 +1224,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_collections_id_views_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1242,7 +1242,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_entries": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1260,7 +1260,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_collections_id_entries": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1278,7 +1278,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_collections_id_entries_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1296,7 +1296,7 @@
     "minimalWriteResponse": false
   },
   "patch_v1_collections_id_entries_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1314,7 +1314,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_collections_id_entries_itemId": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1332,7 +1332,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_attachments": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1350,7 +1350,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_attachments_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1368,7 +1368,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_attachments": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1386,7 +1386,7 @@
     "minimalWriteResponse": true
   },
   "patch_v1_attachments_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1404,7 +1404,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_attachments_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1422,7 +1422,7 @@
     "minimalWriteResponse": true
   },
   "post_v1_documents_id_attachments": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1440,7 +1440,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_attachments_id_content": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1458,7 +1458,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_attachments_id_thumbnail": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1476,7 +1476,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_id_attachments": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1494,7 +1494,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_search": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1508,7 +1508,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_ids_resolve": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1522,7 +1522,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_tags": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1544,7 +1544,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_tags_name_matches": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1566,7 +1566,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_id_links": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1584,7 +1584,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_documents_id_backlinks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "resource",
     "requirements": [
       {
@@ -1638,7 +1638,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_operations_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1647,7 +1647,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_changes": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1656,7 +1656,7 @@
     "minimalWriteResponse": false
   },
   "get_v1_webhooks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1665,7 +1665,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_webhooks": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1674,7 +1674,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_webhooks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1683,7 +1683,7 @@
     "minimalWriteResponse": false
   },
   "patch_v1_webhooks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1692,7 +1692,7 @@
     "minimalWriteResponse": true
   },
   "delete_v1_webhooks_id": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1701,7 +1701,7 @@
     "minimalWriteResponse": true
   },
   "get_v1_webhooks_id_deliveries": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",
@@ -1710,7 +1710,7 @@
     "minimalWriteResponse": false
   },
   "post_v1_webhooks_id_deliveries_deliveryId_retry": {
-    "enabled": false,
+    "enabled": true,
     "availability": "deferred_resource_scope",
     "requirements": [],
     "scope": "space",

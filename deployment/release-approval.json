@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "connect",
-  "releaseID": "penned-connect-release-integrity-2026-11-29",
-  "verifiedAt": "2026-11-30T02:25:06.336Z",
+  "releaseID": "penned-connect-runtime-2026-11-29",
+  "verifiedAt": "2026-11-30T04:10:54.183Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/automation.sql": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88",
@@ -41,7 +41,7 @@
     "src/api/downstream.ts": "5d531d84ae3b41e72ca43ca13f5796941836edf032e27487e9df9150fc108934",
     "src/api/handlers.ts": "d3a2542d55c8817292e21acd3ca66bf278820e10c63383d73cc131f92d610ceb",
     "src/api/playground.js": "446f2580bd60a9bbf1bfe252d745ea95f0aada300f0a00b7841a1556ebf684ea",
-    "src/api/routes.json": "2ef6176e3ec41be35139e1a23b590684ffc2e2369a46d06c6a522e7f5280acfa",
+    "src/api/routes.json": "0a784aba69d8b3ff8120d6ac25747b60af3d0a9f5f7b902bc11de2a23970410d",
     "src/api/routes.ts": "7af37311a3b24865687d6dab9235c82fd94b635e2aa0132fc33b648bc92a52c8",
     "src/api/worker.ts": "32462901a245937cda8acd3c256de6c1f58435febe5af71476b2ac94eb5c95bf",
     "src/attachment-bucket.ts": "f7af6d109d8c11c7d9a556ea1d9202f0c797eb05d30c31ea325a39813fbcdb48",
@@ -53,7 +53,7 @@
     "src/attachment-worker.ts": "32895121013629887b4701557d75401394f0e39de8b34873d3d299ddb48f8be6",
     "src/auth/authorization.ts": "4bf27e2f14072d33c37d2093de24959e30e3b0b11b9ff9eef4ef904f5ace7a63",
     "src/auth/permissions.json": "dc1b6dad7695e456edc45fad7910d3a84a65a832cbf9b18d7c3a205754da30fc",
-    "src/auth/policies.json": "9128cbdce38b5650afa7fbcafc41573deab0932ed08fb629348cadd1de94d95b",
+    "src/auth/policies.json": "afabf7d14f6362961ff685eb9e148e61d41366c6ade28cd9c9d3187311844d4f",
     "src/automation-integration/action-inputs.ts": "4addcaa6ed95b18d7d01356d58bfe11b32ab441c19b2a2a28e7007fd178156e5",
     "src/automation-integration/attachments.ts": "6eff922331b6859e595871a26ba52d6735afd4755e6a8dc52e251da76dccc7c6",
     "src/automation-integration/domain.ts": "cf5584b0ba03304c1bc459eea2f091ac29195cbc01deb546647cd77609747745",
@@ -129,12 +129,13 @@
     "tests/account-authentication.test.mjs": "40b196c96e675253294e9bf6a22343c1d5baaa867b1bfd89c98a86dffc4e6ff7",
     "tests/action-input-experience.test.mjs": "07e1bc5ffd5b961b8b580f0d3e4b17c50ba19436d0afc79721da7a2ad9f54906",
     "tests/attachments.test.mjs": "a1e3539e9bc5c9f56a3fb565bfdb657c8b5439c2a36d9402797fad98668be54d",
-    "tests/automation-integration.test.mjs": "bb892964940f2a6416827381ba797c8786beffe68aeb1bd999374979b2839bc3",
+    "tests/automation-integration.test.mjs": "2c90747ad42b8544611331682be0a32bfd7d8151023a48b3c72876613009a08d",
     "tests/backup-retention.test.mjs": "789ee2c88237dfe6ecbbe35488bb00b68290803b994abbee4b821165e5af00af",
     "tests/behavior.test.mjs": "9704b376193b1da594c725bc700f6f7a9b0e5f62a219857c5cb4bac0d6f553de",
     "tests/conflict.test.mjs": "263dd5c51ef065bab6c00e7af28dc0f090a4b0678538e11b3d4de80673c60692",
+    "tests/connect-release.test.mjs": "234da65c6c742ce28e0de1ce49896f52f8a36d555d59a96fbabc6118ee7b509e",
     "tests/database.test.mjs": "b2f931f740e97adf5310f6f8dba29eba87b0493b627fb4d3dbe34db0ec7a7dcf",
-    "tests/deployment-bootstrap.test.mjs": "f9d1965c61b958830ccba028ddf37be76993a10f0d6c1f3999fd8e6cc0d4b375",
+    "tests/deployment-bootstrap.test.mjs": "73d9c838e6855750af3eb56bb73d843baf8d50208e7a096a9563ef674e9c5728",
     "tests/documentation.test.mjs": "7803a3a28ce8e0e1bf7e26f08c64b0889fbdbf13bd6737d4a0cf622bdbf12175",
     "tests/html-inline-format.test.mjs": "86f5732a94818f005826b4875eb8e69e2950bdd383535bcffbcc724eadd42b48",
     "tests/http.test.mjs": "64226d5c6be988fe354921da1c44589de30e7b08b714feae962779a140e52c71",
@@ -142,7 +143,7 @@
     "tests/mermaid-content.test.mjs": "dac1ebfbc16321d7311dbb7f34b73036527943d6f4c10f3a8fb8f8a03aaa5bdb",
     "tests/migration.test.mjs": "cc612046dad795c2458233f647fdb3605be857f1adce25a4932296b96dfa0848",
     "tests/playground.test.mjs": "f2680027e2a2c283ec98fff1de8108714e3cf49251aaf3d3b701281d0944471c",
-    "tests/production-migration.test.mjs": "6585d6f6fde7f19bba3a95d53e54e5823f157784a0df62dfab0b70ae67c35191",
+    "tests/production-migration.test.mjs": "026125f0178b7690307e2f6ca27023849591e677e34a6400870911356d32eac9",
     "tests/release-integrity.test.mjs": "b906c34b0963a0674332cc5af72c41fb0120c707eb1dc330150ff74d44b38788",
     "tests/stage12-integration.test.mjs": "c887683b266f6cdf2e1786e967c4ea1539dc52c1e9f6a46b47dd683c656c9cdc",
     "tests/stage12-migration.test.mjs": "e9bbcc6e69e4500d237b61dd9683c37f1a5ce055e4f9052fc592780fc6845a51",
@@ -151,5 +152,5 @@
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "Release manifest refreshed for commit 5d7a1b9061283bcb6ca0030ee6206c4805ef9006: all 146 required release inputs covered. Isolated npm build passed; backend suite 85 passed, 3 failed, 0 skipped. All 3 failures reproduced on prior commit 2f9f5ea (stale single-migration and action receipt-count assertions). New action-input integration test passed. Existing Connect profile, approved migration SQL and migration checksums preserved. Owner authorized manifest repair and redeployment of both Railway services."
+  "note": "Owner authorized completion of Connect activation and deployment repair. Isolated build and all 90 backend tests passed with zero failures or skips using fixture DATABASE_URL. Connect startup registration, generated documentation, async eligibility and anonymous rejection verified for all 103 enabled external routes. Seven native-only routes and the publication authority dependency remain disabled. Existing Connect profile, migration SQL, migration checksums and authorization requirements unchanged."
 }
