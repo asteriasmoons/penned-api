@@ -73,7 +73,13 @@ export async function attachmentNodes(v: Values, scope: Scope, host: Host, invoc
       .filter((a): a is Attachment => !!a);
     return Promise.all(chosen.map(a => attachmentNode(a, scope, host, invocation)));
   }
-  const inline = typeof v.text === 'string' ? resolveTokens(v.text, scope.inputs, scope.variables) : '';
+  let inline = '';
+  if (v.content !== undefined) {
+    const r = await resolve(v.content, scope, host, invocation);
+    inline = r === null || r === undefined ? '' : typeof r === 'string' ? r : typeof r === 'object' ? JSON.stringify(r) : String(r);
+  } else if (typeof v.text === 'string') {
+    inline = resolveTokens(v.text, scope.inputs, scope.variables);
+  }
   return inline ? paragraphNodes(inline) : [];
 }
 // Shape the resolved nodes to what the action's content parameter expects:
