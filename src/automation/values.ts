@@ -24,13 +24,20 @@ function paragraphNodes(text: string): JSONValue[] {
   const lines = text === '' ? [''] : text.split('\n');
   return lines.map(line => ({type: 'paragraph', content: line ? [{type: 'text', text: line}] : []}));
 }
-function attachmentNode(att: Attachment, inputs: Values, variables: Values): JSONValue {
-  const text = resolveTokens(att.text ?? '', inputs, variables);
+async function attachmentNode(att: Attachment, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue> {
+  // Full magic-variable support: content is a template value resolving to a string
+  // via the complete resolver (inputs, prior-step outputs + properties, context,
+  // system, named variables). Legacy string-only attachments fall back to tokens.
+  const resolved = att.content !== undefined ? await resolve(att.content, scope, host, invocation) : undefined;
+  const text = resolved !== undefined
+    ? (resolved === null ? '' : typeof resolved === 'string' ? resolved : typeof resolved === 'object' ? JSON.stringify(resolved) : String(resolved))
+    : resolveTokens(att.text ?? '', scope.inputs, scope.variables);
   const settings = att.settings ?? {};
   const attrs: Values = {};
   for (const [k, val] of Object.entries(settings)) {
     if (k === 'checked' || k === 'start') continue;
-    attrs[k] = typeof val === 'string' ? resolveTokens(val, inputs, variables) : val;
+    if (val !== null && typeof val === 'object') attrs[k] = await resolve(val as JSONValue, scope, host, invocation);
+    else attrs[k] = typeof val === 'string' ? resolveTokens(val, scope.inputs, scope.variables) : val;
   }
   const node: Values = {type: att.blockType};
   if (Object.keys(attrs).length) node.attrs = attrs;
@@ -58,21 +65,21 @@ function attachmentNode(att: Attachment, inputs: Values, variables: Values): JSO
 }
 // The block nodes a content reference resolves to — either serialized from the
 // chosen attachments, or a paragraph per line of inline plain text.
-export function attachmentNodes(v: Values, scope: Scope): JSONValue[] {
+export async function attachmentNodes(v: Values, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue[]> {
   if (Array.isArray(v.ids)) {
     const list = scope.attachments ?? [];
-    return (v.ids as JSONValue[]).map(String)
+    const chosen = (v.ids as JSONValue[]).map(String)
       .map(id => list.find(a => a.id === id))
-      .filter((a): a is Attachment => !!a)
-      .map(a => attachmentNode(a, scope.inputs, scope.variables));
+      .filter((a): a is Attachment => !!a);
+    return Promise.all(chosen.map(a => attachmentNode(a, scope, host, invocation)));
   }
   const inline = typeof v.text === 'string' ? resolveTokens(v.text, scope.inputs, scope.variables) : '';
   return inline ? paragraphNodes(inline) : [];
 }
 // Shape the resolved nodes to what the action's content parameter expects:
 // a whole document, a single block node, or ordered insertion edits.
-export function attachmentContent(v: Values, scope: Scope): JSONValue {
-  const nodes = attachmentNodes(v, scope);
+export async function attachmentContent(v: Values, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue> {
+  const nodes = await attachmentNodes(v, scope, host, invocation);
   const shape = typeof v.shape === 'string' ? v.shape : 'doc';
   if (shape === 'node') return nodes[0] ?? {type: 'paragraph'};
   if (shape === 'blocks') return nodes.map((node, i) => ({kind: 'insert', index: i, parentID: null, node}));
@@ -134,7 +141,20 @@ export async function resolve(value: JSONValue, scope: Scope, host: Host, invoca
     let result: JSONValue | undefined;
     switch (v.$source) {
       case 'literal': if (v.value === undefined) return fail('missing_literal'); return v.value;
-      case 'attachment': return attachmentContent(v, scope);
+      case 'attachment': return await attachmentContent(v, scope, host, invocation);
+      case 'template': {
+        // Inline magic-variable text: parts are literal strings interleaved with
+        // nested $source objects (what the picker emits). Each resolves to a string
+        // and the pieces concatenate. Users never see brackets or identifiers.
+        if (!Array.isArray(v.parts)) return fail('invalid_template');
+        const pieces: string[] = [];
+        for (const part of v.parts as JSONValue[]) {
+          if (typeof part === 'string') { pieces.push(part); continue; }
+          const r = await resolve(part, scope, host, invocation, depth + 1);
+          pieces.push(r === null || r === undefined ? '' : typeof r === 'string' ? r : typeof r === 'object' ? JSON.stringify(r) : String(r));
+        }
+        return pieces.join('');
+      }
       case 'input': result = scope.inputs[String(v.name)]; break;
       case 'variable': result = scope.variables[String(v.name)]; break;
       case 'output': result = scope.outputs[String(v.stepID)]?.[String(v.output ?? 'result')]; break;
