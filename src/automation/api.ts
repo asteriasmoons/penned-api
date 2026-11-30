@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {ActionError, assertJSON, fail, record, resourceID, type Definition, type Invocation, type JSONValue, type Values} from './types.js';
 import {composedActions} from './composed.js';
+import {actionInputValues} from './input-values.js';
 
 export interface Operation {operationId: string; method: string; path: string; pathParameters: string[]; nativeOnly?: boolean}
 export interface Request {operationID: string; method: string; path: string; query: Values; body?: Values; idempotencyKey?: string; context: Invocation['context']; signal: AbortSignal}
@@ -16,6 +17,7 @@ export class APIActions {
   }
   available(action: Definition): boolean {return action.availability !== 'unavailable' && (!!this.extensions[action.id] || !!action.apiBinding && this.operations.has(action.apiBinding.operationID));}
   async execute(action: Definition, parameters: Values, invocation: Invocation): Promise<JSONValue> {
+    parameters = actionInputValues(action, parameters);
     if (action.availability === 'unavailable') return fail('action_unavailable_by_decision');
     if (this.extensions[action.id]) return this.extensions[action.id](parameters, invocation, this.transport);
     const binding = action.apiBinding;

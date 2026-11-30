@@ -14,6 +14,7 @@ import type {DownstreamServices} from '../api/downstream.js';
 import {seal, unseal, secretKey} from '../sync-policy.js';
 import {runDomainAction, domainActionIDs} from './domain.js';
 import {attachmentAction} from './attachments.js';
+import {resolveActionInputs,resolveDomainInputs} from './action-inputs.js';
 import {APIActions, type Request as APIRequest} from '../automation/api.js';
 import {ShortcutRepository} from '../automation/repository.js';
 import {registerShortcutRoutes, type Principal, type Access} from '../automation/service.js';
@@ -81,7 +82,8 @@ export function registerAutomation(app:FastifyInstance,services:DownstreamServic
   match.forEach((v:string,i:number)=>{const m=/^\{(.+)\}$/.exec(v);if(m)params[m[1]]=decodeURIComponent(actual[i]);else if(v!==actual[i])throw new AccessError(422,'invalid_api_path');});
   const body={...(r.body??{})};
   const documentID=params.documentId??(r.operationID.includes('documents')?params.id:undefined);
-  if(!['GET','HEAD'].includes(definition.method)&&documentID&&body.revision===undefined){const doc=await documentRow(db,s,documentID);body.revision=String(doc.revision);}
+  if(!['GET','HEAD'].includes(definition.method)&&documentID&&body.revision===undefined){const doc=await documentRow(db,s,documentID,r.operationID==='post_v1_documents_id_restore');body.revision=String(doc.revision);}
+  if(!['GET','HEAD'].includes(definition.method))await resolveActionInputs(db,s,r.operationID,params,body);
   // Schemas which do not accept revision (create/duplicate) remain unchanged.
   if(body.revision!==undefined&&'shape'in d.schema&&!Object.hasOwn((d.schema as any).shape,'revision'))delete body.revision;
   const b=parse(d.schema,body),q=Object.fromEntries(Object.entries(r.query).map(([k,v])=>[k,String(v)]));
@@ -101,6 +103,7 @@ export function registerAutomation(app:FastifyInstance,services:DownstreamServic
    body.occurrenceID??=task.metadataJSON.occurrenceID;body.sourceRevision??=String((await documentRow(db,s,task.documentID)).revision);
   }
   if(parameters.documentID&&body.revision===undefined)body.revision=String((await documentRow(db,s,string(parameters.documentID))).revision);
+  await resolveDomainInputs(db,s,body);
   if(id==='blocks.copy'&&body.documentID!==parameters.documentID)body.targetRevision??=String((await documentRow(db,s,string(body.documentID))).revision);
   return once(db,p,i.idempotencyKey,fingerprint({id,parameters}),()=>runDomainAction(db,s,id,{...parameters,body},services,p.nativeAccount));
  })])),
