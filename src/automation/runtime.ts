@@ -175,7 +175,7 @@ export class ActionEngine {
     const compatible = this.compatibility(shortcut, context);
     if (!compatible.compatible) throw new ActionError(compatible.issues[0].code, compatible.issues[0].stepID);
     session.stack.push(shortcut.id);
-    const scope: Scope = {inputs: parameters(shortcut.inputs, raw), variables: {}, outputs: {}};
+    const scope: Scope = {inputs: parameters(shortcut.inputs, raw), variables: {}, outputs: {}, attachments: shortcut.attachments ?? []};
     try {
       let explicit: JSONValue | undefined;
       try {await this.sequence(shortcut.steps, shortcut, context, scope, session, 'root', pinned);}

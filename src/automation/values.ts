@@ -1,4 +1,83 @@
-import {ActionError, assertJSON, fail, record, type JSONValue, type Values, type Host, type Invocation} from './types.js';
+import {ActionError, assertJSON, fail, record, type JSONValue, type Values, type Host, type Invocation, type Attachment} from './types.js';
+
+// Resolve {{name}} tokens in attachment content/settings against the execution scope.
+function tokenValue(name: string, inputs: Values, variables: Values): string {
+  const n = name.trim();
+  let direct: JSONValue | undefined;
+  if (n.startsWith('input.')) direct = inputs[n.slice(6)];
+  else if (n.startsWith('variable.')) direct = variables[n.slice(9)];
+  else direct = Object.hasOwn(inputs, n) ? inputs[n] : variables[n];
+  if (direct === undefined || direct === null) return '';
+  return typeof direct === 'string' ? direct : typeof direct === 'object' ? JSON.stringify(direct) : String(direct);
+}
+function resolveTokens(text: string, inputs: Values, variables: Values): string {
+  if (!text.includes('{{')) return text;
+  return text.replace(/\{\{([^}]+)\}\}/g, (_, name) => tokenValue(String(name), inputs, variables));
+}
+function textNodes(text: string): JSONValue[] {
+  if (!text) return [];
+  const parts = text.split('\n'); const nodes: JSONValue[] = [];
+  parts.forEach((p, i) => { if (i > 0) nodes.push({type: 'hardBreak'}); if (p) nodes.push({type: 'text', text: p}); });
+  return nodes;
+}
+function paragraphNodes(text: string): JSONValue[] {
+  const lines = text === '' ? [''] : text.split('\n');
+  return lines.map(line => ({type: 'paragraph', content: line ? [{type: 'text', text: line}] : []}));
+}
+function attachmentNode(att: Attachment, inputs: Values, variables: Values): JSONValue {
+  const text = resolveTokens(att.text ?? '', inputs, variables);
+  const settings = att.settings ?? {};
+  const attrs: Values = {};
+  for (const [k, val] of Object.entries(settings)) {
+    if (k === 'checked' || k === 'start') continue;
+    attrs[k] = typeof val === 'string' ? resolveTokens(val, inputs, variables) : val;
+  }
+  const node: Values = {type: att.blockType};
+  if (Object.keys(attrs).length) node.attrs = attrs;
+  switch (att.blockType) {
+    case 'paragraph': case 'heading': node.content = textNodes(text); break;
+    case 'blockquote': case 'plainCallout': case 'iconCallout': case 'toggleItem': case 'gridCard': node.content = paragraphNodes(text); break;
+    case 'bulletList': case 'orderedList': {
+      const lines = text === '' ? [''] : text.split('\n');
+      node.content = lines.map(line => ({type: 'listItem', content: [{type: 'paragraph', content: line ? [{type: 'text', text: line}] : []}]}));
+      if (att.blockType === 'orderedList' && settings.start !== undefined) node.attrs = {...attrs, start: settings.start};
+      break;
+    }
+    case 'taskList': {
+      const checked = settings.checked === true;
+      const lines = text === '' ? [''] : text.split('\n');
+      node.content = lines.map(line => ({type: 'taskItem', attrs: {checked}, content: [{type: 'paragraph', content: line ? [{type: 'text', text: line}] : []}]}));
+      break;
+    }
+    case 'codeBlock': node.content = text ? [{type: 'text', text}] : []; break;
+    case 'mermaidDiagram': node.attrs = {...attrs, source: text}; break;
+    case 'divider': break;
+    default: node.content = paragraphNodes(text);
+  }
+  return node;
+}
+// The block nodes a content reference resolves to — either serialized from the
+// chosen attachments, or a paragraph per line of inline plain text.
+export function attachmentNodes(v: Values, scope: Scope): JSONValue[] {
+  if (Array.isArray(v.ids)) {
+    const list = scope.attachments ?? [];
+    return (v.ids as JSONValue[]).map(String)
+      .map(id => list.find(a => a.id === id))
+      .filter((a): a is Attachment => !!a)
+      .map(a => attachmentNode(a, scope.inputs, scope.variables));
+  }
+  const inline = typeof v.text === 'string' ? resolveTokens(v.text, scope.inputs, scope.variables) : '';
+  return inline ? paragraphNodes(inline) : [];
+}
+// Shape the resolved nodes to what the action's content parameter expects:
+// a whole document, a single block node, or ordered insertion edits.
+export function attachmentContent(v: Values, scope: Scope): JSONValue {
+  const nodes = attachmentNodes(v, scope);
+  const shape = typeof v.shape === 'string' ? v.shape : 'doc';
+  if (shape === 'node') return nodes[0] ?? {type: 'paragraph'};
+  if (shape === 'blocks') return nodes.map((node, i) => ({kind: 'insert', index: i, parentID: null, node}));
+  return {type: 'doc', content: nodes.length ? nodes : [{type: 'paragraph'}]};
+}
 
 export function atPath(value: JSONValue, path: JSONValue | undefined): JSONValue {
   if (path === undefined || path === null || path === '') return value;
@@ -45,7 +124,7 @@ export function condition(value: JSONValue, item?: JSONValue): boolean {
   if (left === undefined || typeof value.operator !== 'string') return fail('invalid_condition');
   return compare(left, value.operator, value.right ?? null);
 }
-export interface Scope {inputs: Values; variables: Values; outputs: Record<string, Values>; item?: JSONValue; index?: number}
+export interface Scope {inputs: Values; variables: Values; outputs: Record<string, Values>; item?: JSONValue; index?: number; attachments?: Attachment[]}
 export async function resolve(value: JSONValue, scope: Scope, host: Host, invocation: Invocation, depth = 0): Promise<JSONValue> {
   if (depth > 64) return fail('expression_too_deep');
   if (Array.isArray(value)) return Promise.all(value.map(v => resolve(v, scope, host, invocation, depth + 1)));
@@ -55,6 +134,7 @@ export async function resolve(value: JSONValue, scope: Scope, host: Host, invoca
     let result: JSONValue | undefined;
     switch (v.$source) {
       case 'literal': if (v.value === undefined) return fail('missing_literal'); return v.value;
+      case 'attachment': return attachmentContent(v, scope);
       case 'input': result = scope.inputs[String(v.name)]; break;
       case 'variable': result = scope.variables[String(v.name)]; break;
       case 'output': result = scope.outputs[String(v.stepID)]?.[String(v.output ?? 'result')]; break;

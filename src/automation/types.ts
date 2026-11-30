@@ -24,9 +24,11 @@ export interface Shortcut {
   id: string; schemaVersion: 1; spaceID: string; name: string; description: string; type: 'standard' | 'helper';
   appearance: Values; folderID: string | null; tags: string[]; favorite: boolean;
   inputs: Parameter[]; outputs: Parameter[]; outputBindings: Values; steps: Step[];
+  attachments?: Attachment[];
   settings: {errorPolicy?: 'stop' | 'continue'; historyEnabled?: boolean; trust?: 'untrusted' | 'approved'; allowsAppleShortcuts?: boolean; allowsExternalExecution?: boolean; allowDestructive?: boolean};
   createdAt: string; updatedAt: string; revision: string;
 }
+export interface Attachment {id: string; name: string; blockType: string; text: string; settings: Values}
 export interface Context {
   spaceID: string; accountID: string; environment: Environment; online: boolean; foreground: boolean;
   documentID?: string; blockID?: string; nestedPageID?: string; values?: Values;

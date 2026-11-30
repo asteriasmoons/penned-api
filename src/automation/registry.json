@@ -286,7 +286,7 @@
               "tipTapJSON"
             ],
             "label": "Body",
-            "control": "documentBody",
+            "control": "contentDocument",
             "required": false,
             "placeholder": "Write the document's content"
           }
@@ -3662,7 +3662,7 @@
               "node"
             ],
             "label": "Content",
-            "control": "block",
+            "control": "contentBlock",
             "required": true
           },
           {
@@ -3696,7 +3696,7 @@
           "Live resource revision, current Space, account authorization and request identity are resolved by the host.",
           "Penned builds the block content and assigns its identity."
         ],
-        "changes": "Configuration now presents Document (resource), Content (block), Inside (resource), Position (number). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host. Penned builds the block content and assigns its identity.",
+        "changes": "Configuration now presents Document (resource), Content (contentBlock), Inside (resource), Position (number). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host. Penned builds the block content and assigns its identity.",
         "parameterContainer": "body",
         "pathParameters": [
           "documentID"
@@ -4152,7 +4152,7 @@
               "edits"
             ],
             "label": "Blocks",
-            "control": "blockGroup",
+            "control": "contentBlocks",
             "required": true
           },
           {
@@ -4183,7 +4183,7 @@
           "Live resource revision, current Space, account authorization and request identity are resolved by the host.",
           "Block editors build the existing insertion-edit records; advanced edits remain compatible."
         ],
-        "changes": "Configuration now presents Document (resource), Blocks (blockGroup), If One Block Fails (choice). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host. Block editors build the existing insertion-edit records; advanced edits remain compatible.",
+        "changes": "Configuration now presents Document (resource), Blocks (contentBlocks), If One Block Fails (choice). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host. Block editors build the existing insertion-edit records; advanced edits remain compatible.",
         "parameterContainer": "body",
         "pathParameters": [
           "documentID"
@@ -4273,7 +4273,7 @@
               "node"
             ],
             "label": "Content",
-            "control": "block",
+            "control": "contentBlock",
             "required": true
           }
         ],
@@ -4282,7 +4282,7 @@
         "automatic": [
           "The last document position and live revision are resolved automatically."
         ],
-        "changes": "Configuration now presents Document (resource), Content (block). Internal setup is automatic: The last document position and live revision are resolved automatically.",
+        "changes": "Configuration now presents Document (resource), Content (contentBlock). Internal setup is automatic: The last document position and live revision are resolved automatically.",
         "parameterContainer": null,
         "pathParameters": []
       }
@@ -4370,7 +4370,7 @@
               "node"
             ],
             "label": "Content",
-            "control": "block",
+            "control": "contentBlock",
             "required": true
           }
         ],
@@ -4379,7 +4379,7 @@
         "automatic": [
           "The first document position and live revision are resolved automatically."
         ],
-        "changes": "Configuration now presents Document (resource), Content (block). Internal setup is automatic: The first document position and live revision are resolved automatically.",
+        "changes": "Configuration now presents Document (resource), Content (contentBlock). Internal setup is automatic: The first document position and live revision are resolved automatically.",
         "parameterContainer": null,
         "pathParameters": []
       }
@@ -5523,7 +5523,7 @@
               "node"
             ],
             "label": "Content",
-            "control": "block",
+            "control": "contentBlock",
             "required": true
           }
         ],
@@ -5532,7 +5532,7 @@
         "automatic": [
           "Live resource revision, current Space, account authorization and request identity are resolved by the host."
         ],
-        "changes": "Configuration now presents Document (resource), Block (resource), Content (block). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host.",
+        "changes": "Configuration now presents Document (resource), Block (resource), Content (contentBlock). Internal setup is automatic: Live resource revision, current Space, account authorization and request identity are resolved by the host.",
         "parameterContainer": "body",
         "pathParameters": [
           "documentID",
