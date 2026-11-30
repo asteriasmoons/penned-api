@@ -1744,6 +1744,9 @@
         },
         "indent": {
           "default": 0
+        },
+        "checklistAppearance": {
+          "default": null
         }
       }
     },
@@ -1780,6 +1783,9 @@
         },
         "crossed": {
           "default": false
+        },
+        "checklistAppearance": {
+          "default": null
         }
       }
     },
@@ -2295,6 +2301,6 @@
     }
   },
   "topNode": "doc",
-  "bundleSHA256": "75e3950f0729f24b3042e1c0f506b713da3f471afc515af0176413b1c51ac52f",
-  "shippingBundleSHA256": "75e3950f0729f24b3042e1c0f506b713da3f471afc515af0176413b1c51ac52f"
+  "bundleSHA256": "422e9e0e5d463cd97464765567d2d43dabd856af4c44c5f980ef53a43fa5272c",
+  "shippingBundleSHA256": "422e9e0e5d463cd97464765567d2d43dabd856af4c44c5f980ef53a43fa5272c"
 }

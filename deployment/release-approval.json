@@ -1,8 +1,8 @@
 {
   "approved": true,
   "profile": "connect",
-  "releaseID": "penned-connect-runtime-2026-11-29",
-  "verifiedAt": "2026-11-30T04:10:54.183Z",
+  "releaseID": "penned-checklist-action-sync-2026-11-29",
+  "verifiedAt": "2026-11-30T05:18:35.937Z",
   "sha256": {
     ".github/workflows/verify.yml": "3edd58cc07b88b4b3a46a64900456e1b3fd89805299b25f75e435fcb8706f4c4",
     "database/automation.sql": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88",
@@ -90,7 +90,7 @@
     "src/documentation-service.ts": "1f45fc00c173a2cde4e2676b494c45c64f16506a7af3975a002b31f9e3ccc8bb",
     "src/documents.ts": "1e8dad2cbbd0ad8b00f24a7d84e8c51a1fc9a550f733e3635882275aafdd4faf",
     "src/editor/blocks.ts": "e6d0151d0a68bcaa5bd26e0ce2d7ea6fcfabb4b6640c71e52c98b1f2753dd32e",
-    "src/editor/registered-schema.json": "94d2126669937d0e09af1cb58170f0d4abf977ed8af729f3c624bee301f28c4a",
+    "src/editor/registered-schema.json": "577daef2b61418d1ba70c1f63b69f295f8a3343b787e77bb056ac8aff78ea19d",
     "src/infrastructure-backup-cli.ts": "521ab70734cf781ff6ea711bc79d29455368de75b8e4d4ffa3bcc518c3da2de9",
     "src/infrastructure-backup.ts": "1e3ddc8cd5e3cbd4a9e2e3d6f98e69517737a0e1d332d16eb5d4ceb07bf34b0e",
     "src/infrastructure-health.ts": "de023684092bd1e66e018e2dbd866c50e1c785ca20ca57575bf1399e8d94865d",
@@ -127,6 +127,7 @@
     "src/sync-worker.ts": "5847020240dddb93988c681a1a78b14df01acaa77a83f432f404f1fedd99bfca",
     "src/webhook-service.ts": "4c1418332fc898dab1456810df0be50497ee5a376ce9da9f685945f083e34240",
     "tests/account-authentication.test.mjs": "40b196c96e675253294e9bf6a22343c1d5baaa867b1bfd89c98a86dffc4e6ff7",
+    "tests/action-document-sync.test.mjs": "e56496e43154b83af9406eeb86399aaedeb5359676fad8d1a99a50ece7a49896",
     "tests/action-input-experience.test.mjs": "07e1bc5ffd5b961b8b580f0d3e4b17c50ba19436d0afc79721da7a2ad9f54906",
     "tests/attachments.test.mjs": "a1e3539e9bc5c9f56a3fb565bfdb657c8b5439c2a36d9402797fad98668be54d",
     "tests/automation-integration.test.mjs": "2c90747ad42b8544611331682be0a32bfd7d8151023a48b3c72876613009a08d",
@@ -152,5 +153,5 @@
     "tests/sync.test.mjs": "106d5a3a3030215ab62242c42acaba35307a32ba3edd8190576858577ed30009",
     "tsconfig.json": "9a08c36f07c784bb40cb2cf63ab4e8aab3d1d74cc59cd5a841fe480ed65aff44"
   },
-  "note": "Owner authorized completion of Connect activation and deployment repair. Isolated build and all 90 backend tests passed with zero failures or skips using fixture DATABASE_URL. Connect startup registration, generated documentation, async eligibility and anonymous rejection verified for all 103 enabled external routes. Seven native-only routes and the publication authority dependency remain disabled. Existing Connect profile, migration SQL, migration checksums and authorization requirements unchanged."
+  "note": "Isolated build and all 92 backend tests passed with zero failures or skips. Reproduced unknown_editor_attribute blocking native checklist transactions and preventing download of successful Create Document results. Synchronized taskList/taskItem checklistAppearance from the matching shipped editor bundle; preserved existing schema compatibility overrides. Regression tests verify action idempotency, native transaction commit, created-document download and acknowledgment, and continued rejection of unregistered attributes. Existing Connect flags, permissions, migration SQL and migration checksums unchanged."
 }

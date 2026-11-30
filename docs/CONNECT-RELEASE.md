@@ -50,3 +50,25 @@ Confirm both new deployment IDs reach `SUCCESS`, the API's `/health` and `/ready
 return 200, and worker startup and job logs are healthy. An old deployment
 remaining online does not prove the new release succeeded. Keep the API's
 approved migration pre-deploy and the worker's read-only schema check enabled.
+
+## Document Actions And Native Sync
+
+Document actions execute on the server; the native sync feed imports their
+results into the app. A successful action response does not prove that the
+device has imported the resulting document. Pending native record uploads run
+before downloads, so a rejected upload can prevent the new document appearing.
+
+The backend registered editor schema must follow the shipped editor's actual
+schema. Checklist appearance is persisted as `checklistAppearance` on both
+`taskList` and `taskItem`, including null defaults. These registered attributes
+must not be discarded or treated as unknown. The Builder's existing
+`templates/editor/export-schema.cjs` extracts them from the editor bundle;
+verify that its SHA-256 matches the native shipped bundle. Preserve the
+backend's existing hard-break compatibility and automation-button overrides
+when applying an incremental schema update.
+
+`tests/action-document-sync.test.mjs` reproduces Create Document while an
+unrelated native checklist update is pending, then commits that update, pulls
+the created document and acknowledges the feed. Unknown, unregistered
+attributes must still be rejected. Do not delete the outbox or loosen generic
+content validation to work around schema drift.
