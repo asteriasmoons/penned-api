@@ -28,7 +28,7 @@ export interface Shortcut {
   settings: {errorPolicy?: 'stop' | 'continue'; historyEnabled?: boolean; trust?: 'untrusted' | 'approved'; allowsAppleShortcuts?: boolean; allowsExternalExecution?: boolean; allowDestructive?: boolean};
   createdAt: string; updatedAt: string; revision: string;
 }
-export interface Attachment {id: string; name: string; blockType: string; text: string; content?: JSONValue; settings: Values}
+export interface Attachment {id: string; name: string; blockType: string; text: string; content?: JSONValue; settings: Values; children?: Attachment[]}
 export interface Context {
   spaceID: string; accountID: string; environment: Environment; online: boolean; foreground: boolean;
   documentID?: string; blockID?: string; nestedPageID?: string; values?: Values;

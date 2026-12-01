@@ -32,13 +32,85 @@ function resolveNodeTokens(node: JSONValue, inputs: Values, variables: Values): 
   if (Array.isArray(n.content)) n.content = (n.content as JSONValue[]).map(c => resolveNodeTokens(c, inputs, variables));
   return n;
 }
-async function attachmentNode(att: Attachment, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue> {
-  // Node-based attachment: content is a full block node of any supported type.
-  // Resolve nested magic-variable references and {{tokens}} in its text, return it.
-  if (att.content !== undefined && record(att.content) && typeof (att.content as Values).type === 'string') {
-    const node = await resolve(att.content, scope, host, invocation);
-    return resolveNodeTokens(node, scope.inputs, scope.variables);
+// ── Shortcut fragment expansion ────────────────────────────────────────────
+// A Shortcut field / Content Attachment is a ProseMirror document fragment that
+// may contain two shortcut-only inline nodes: `magicVariable` (resolves to a
+// value) and `attachmentRef` (expands into a nested attachment's full block
+// structure). Both resolve recursively; block-level refs are hoisted out of the
+// paragraph that held the pill so the result is schema-valid.
+const TEXT_BLOCKS = new Set(['paragraph', 'heading', 'caption']);
+
+function docContent(doc: JSONValue): JSONValue[] {
+  if (record(doc) && Array.isArray((doc as Values).content)) return (doc as Values).content as JSONValue[];
+  if (record(doc) && typeof (doc as Values).type === 'string') return [doc];
+  return [];
+}
+
+async function resolveMagicText(node: Values, scope: Scope, host: Host, invocation: Invocation): Promise<string> {
+  const ref = record(node.attrs) ? (node.attrs as Values).ref : undefined;
+  if (ref === undefined || ref === null) return '';
+  const resolved = await resolve(ref as JSONValue, scope, host, invocation);
+  return resolved == null ? '' : typeof resolved === 'string' ? resolved
+    : typeof resolved === 'object' ? JSON.stringify(resolved) : String(resolved);
+}
+
+async function expandAttachmentRef(node: Values, scope: Scope, host: Host, invocation: Invocation, depth: number): Promise<JSONValue[]> {
+  const id = record(node.attrs) && typeof (node.attrs as Values).attachmentId === 'string'
+    ? (node.attrs as Values).attachmentId as string : '';
+  const att = (scope.attachments ?? []).find(a => a.id === id);
+  if (!att) return [];
+  return expandAttachment(att, scope, host, invocation, depth + 1);
+}
+
+async function resolveInline(inline: JSONValue[], block: Values, scope: Scope, host: Host, invocation: Invocation, depth: number): Promise<JSONValue[]> {
+  const result: JSONValue[] = [];
+  let buffer: JSONValue[] = [];
+  const base: Values = {...block}; delete base.content;
+  const flush = () => { result.push({...base, content: buffer}); buffer = []; };
+  for (const raw of inline) {
+    if (!record(raw)) { buffer.push(raw); continue; }
+    const n = raw as Values;
+    if (n.type === 'magicVariable') {
+      const text = await resolveMagicText(n, scope, host, invocation);
+      if (text) buffer.push({type: 'text', text});
+    } else if (n.type === 'attachmentRef') {
+      const blocks = await expandAttachmentRef(n, scope, host, invocation, depth);
+      if (buffer.length) flush();
+      result.push(...blocks);
+    } else buffer.push(n);
   }
+  if (buffer.length || result.length === 0) flush();
+  return result;
+}
+
+async function expandBlocks(content: JSONValue[], scope: Scope, host: Host, invocation: Invocation, depth: number): Promise<JSONValue[]> {
+  if (depth > 32) return [];
+  const out: JSONValue[] = [];
+  for (const raw of content) {
+    if (!record(raw)) { out.push(raw); continue; }
+    const node = raw as Values;
+    const type = typeof node.type === 'string' ? node.type : '';
+    if (type === 'attachmentRef') { out.push(...await expandAttachmentRef(node, scope, host, invocation, depth)); continue; }
+    if (type === 'magicVariable') { out.push(...paragraphNodes(await resolveMagicText(node, scope, host, invocation))); continue; }
+    const inline = Array.isArray(node.content) ? node.content as JSONValue[] : null;
+    if (inline && TEXT_BLOCKS.has(type)) out.push(...await resolveInline(inline, node, scope, host, invocation, depth));
+    else if (inline) out.push({...node, content: await expandBlocks(inline, scope, host, invocation, depth + 1)});
+    else out.push(node);
+  }
+  return out;
+}
+
+async function expandAttachment(att: Attachment, scope: Scope, host: Host, invocation: Invocation, depth: number): Promise<JSONValue[]> {
+  // Nested attachments owned by this attachment are resolvable within its content.
+  const children = (att as Attachment & {children?: Attachment[]}).children ?? [];
+  const childScope: Scope = {...scope, attachments: [...children, ...(scope.attachments ?? [])]};
+  if (att.content !== undefined && record(att.content)) {
+    return expandBlocks(docContent(att.content as JSONValue), childScope, host, invocation, depth);
+  }
+  return [await legacyAttachmentNode(att, scope, host, invocation)];
+}
+
+async function legacyAttachmentNode(att: Attachment, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue> {
   // Legacy text-based attachment (blockType + text + settings).
   const text = resolveTokens(att.text ?? '', scope.inputs, scope.variables);
   const settings = att.settings ?? {};
@@ -75,17 +147,25 @@ async function attachmentNode(att: Attachment, scope: Scope, host: Host, invocat
 // The block nodes a content reference resolves to — either serialized from the
 // chosen attachments, or a paragraph per line of inline plain text.
 export async function attachmentNodes(v: Values, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue[]> {
+  const list = scope.attachments ?? [];
+  // Attachments chosen by id: expand each attachment's content fragment to blocks.
   if (Array.isArray(v.ids)) {
-    const list = scope.attachments ?? [];
-    const chosen = (v.ids as JSONValue[]).map(String)
-      .map(id => list.find(a => a.id === id))
-      .filter((a): a is Attachment => !!a);
-    return Promise.all(chosen.map(a => attachmentNode(a, scope, host, invocation)));
+    const out: JSONValue[] = [];
+    for (const id of (v.ids as JSONValue[]).map(String)) {
+      const att = list.find(a => a.id === id);
+      if (att) out.push(...await expandAttachment(att, scope, host, invocation, 0));
+    }
+    return out;
   }
+  // Inline content fragment (a rich field composed in the editor): expand it.
+  if (v.content !== undefined && record(v.content)) {
+    return expandBlocks(docContent(v.content as JSONValue), scope, host, invocation, 0);
+  }
+  // Legacy inline text / template value.
   let inline = '';
   if (v.content !== undefined) {
     const r = await resolve(v.content, scope, host, invocation);
-    inline = r === null || r === undefined ? '' : typeof r === 'string' ? r : typeof r === 'object' ? JSON.stringify(r) : String(r);
+    inline = r == null ? '' : typeof r === 'string' ? r : typeof r === 'object' ? JSON.stringify(r) : String(r);
   } else if (typeof v.text === 'string') {
     inline = resolveTokens(v.text, scope.inputs, scope.variables);
   }
