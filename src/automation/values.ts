@@ -24,14 +24,23 @@ function paragraphNodes(text: string): JSONValue[] {
   const lines = text === '' ? [''] : text.split('\n');
   return lines.map(line => ({type: 'paragraph', content: line ? [{type: 'text', text: line}] : []}));
 }
+function resolveNodeTokens(node: JSONValue, inputs: Values, variables: Values): JSONValue {
+  if (Array.isArray(node)) return node.map(n => resolveNodeTokens(n, inputs, variables));
+  if (!record(node)) return node;
+  const n: Values = {...(node as Values)};
+  if (n.type === 'text' && typeof n.text === 'string') n.text = resolveTokens(n.text, inputs, variables);
+  if (Array.isArray(n.content)) n.content = (n.content as JSONValue[]).map(c => resolveNodeTokens(c, inputs, variables));
+  return n;
+}
 async function attachmentNode(att: Attachment, scope: Scope, host: Host, invocation: Invocation): Promise<JSONValue> {
-  // Full magic-variable support: content is a template value resolving to a string
-  // via the complete resolver (inputs, prior-step outputs + properties, context,
-  // system, named variables). Legacy string-only attachments fall back to tokens.
-  const resolved = att.content !== undefined ? await resolve(att.content, scope, host, invocation) : undefined;
-  const text = resolved !== undefined
-    ? (resolved === null ? '' : typeof resolved === 'string' ? resolved : typeof resolved === 'object' ? JSON.stringify(resolved) : String(resolved))
-    : resolveTokens(att.text ?? '', scope.inputs, scope.variables);
+  // Node-based attachment: content is a full block node of any supported type.
+  // Resolve nested magic-variable references and {{tokens}} in its text, return it.
+  if (att.content !== undefined && record(att.content) && typeof (att.content as Values).type === 'string') {
+    const node = await resolve(att.content, scope, host, invocation);
+    return resolveNodeTokens(node, scope.inputs, scope.variables);
+  }
+  // Legacy text-based attachment (blockType + text + settings).
+  const text = resolveTokens(att.text ?? '', scope.inputs, scope.variables);
   const settings = att.settings ?? {};
   const attrs: Values = {};
   for (const [k, val] of Object.entries(settings)) {
