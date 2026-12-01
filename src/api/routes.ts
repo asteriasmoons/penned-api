@@ -132,15 +132,15 @@ export function sendOperationResult(reply:FastifyReply,operationID:string,result
     if(result.status===202){reply.header('Location','/v1/operations/'+result.body.data.operationID);reply.header('Preference-Applied','respond-async');}
     return reply.code(result.status).send(result.body);
 }
-export function registerRoutes(app:FastifyInstance,services?:DownstreamServices,runTransaction:typeof transaction=transaction){
+export function registerRoutes(app:FastifyInstance,services?:DownstreamServices,runTransaction:typeof transaction=transaction,connectionScoped=false){
  const admissions=new WeakMap<FastifyRequest,Awaited<ReturnType<typeof admitRequest>>>();
  for(const route of routes){
   if(!route.register)continue;
   const d=handlers[route.operationId],receiptRoute=route.operationId==='get_v1_operations_id';
   if(!receiptRoute&&(!route.handler||!d))throw new Error('Missing registered handler: '+route.operationId);
-  app.route({method:route.method,url:route.url,
+  app.route({method:route.method,url:connectionScoped?"/connections/:connectID"+route.url:route.url,
    onRequest:async(request,reply)=>{
-    const admission=await runTransaction(db=>admitRequest(db,request.headers.authorization));admissions.set(request,admission);
+    const admission=await runTransaction(db=>admitRequest(db,request.headers.authorization,connectionScoped?(request.params as Record<string,string>).connectID:undefined));admissions.set(request,admission);
     if(!admission.allowed){reply.header('Retry-After',String(admission.retryAfter));throw new AccessError(429,'rate_limit_exceeded');}
    },
    onResponse:async(request,reply)=>{
@@ -150,7 +150,9 @@ export function registerRoutes(app:FastifyInstance,services?:DownstreamServices,
    handler:async(request,reply)=>{
     const result=await runTransaction(async db=>{
      const s=await authorize(db,request.headers.authorization,route.operationId);
-     return dispatchRegisteredOperation(db,route.operationId,s,request,request.params as Record<string,string>,request.query,services);
+     const {connectID,...parameters}=request.params as Record<string,string>;
+     if(connectionScoped&&s.connectionId!==connectID)throw new AccessError(401,"invalid_key");
+     return dispatchRegisteredOperation(db,route.operationId,s,request,parameters,request.query,services);
     });
     return sendOperationResult(reply,route.operationId,result);
    }});

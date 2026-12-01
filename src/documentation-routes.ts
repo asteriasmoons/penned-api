@@ -78,6 +78,18 @@ export function registerDocumentationRoutes(app:FastifyInstance,services?:Downst
   const p=parse(z.object({connectionID:id,keyID:id}),req.params);
   return runTransaction(async db=>issueDocsLaunch(db,await requireAccount(db,req.headers.authorization),p.connectionID,p.keyID,playgroundEnabled));
  });
+ app.get('/internal/connections/:connectionID/keys/:keyID/ai-bundle',async(req,reply)=>{
+  const p=parse(z.object({connectionID:id,keyID:id}),req.params);
+  const scope=await runTransaction(async db=>{
+   const account=await requireAccount(db,req.headers.authorization);
+   const row=(await db.query('SELECT k.permissions FROM api_keys k JOIN api_connections c ON c.id=k.connection_id JOIN spaces s ON s.id=c."spaceID" JOIN libraries l ON l.id=s."libraryID" WHERE k.id=$1 AND c.id=$2 AND l.id=$3 AND l."ownerKey"=$4 AND c."ownerKey"=$4 AND k.revoked_at IS NULL AND c.revoked_at IS NULL AND NOT s."isArchived" FOR SHARE OF k,c,s,l',[p.keyID,p.connectionID,account.libraryID,account.ownerKey])).rows[0];
+   if(!row)throw new AccessError(404,'key_not_found');
+   return row.permissions as Record<string,string>;
+  });
+  const items=scoped(scope);
+  protections(reply);
+  return reply.send({instructions:agent,baseURL:apiOrigin+'/connections/'+encodeURIComponent(p.connectionID),permissions:scope,operations:items.map(op=>({...op,examples:renderExamples(op)})),openapi:renderOpenAPI(items),...(scope.blocks?{editor}:{})});
+ });
  app.get('/docs/start',(_req,reply)=>reply.type('text/html; charset=utf-8').send(shell('<h1>Opening your documentation</h1><p id="message">Connecting to your selected key…</p><script src="/docs/start.js" defer></script>')));
  app.get('/docs/start.js',(_req,reply)=>reply.type('application/javascript; charset=utf-8').send("const ticket=location.hash.slice(1); history.replaceState(null,'','/docs/start'); const message=document.getElementById('message'); (async()=>{try{if(!/^[A-Za-z0-9_-]{43}$/.test(ticket))throw Error(); const r=await fetch('/docs/exchange',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})});if(!r.ok)throw Error();const j=await r.json();if(!/^\\/docs\\/view\\/[0-9a-f-]{36}$/i.test(j.path))throw Error();location.replace(j.path);}catch{message.textContent='This documentation link is unavailable or expired. Open Docs from Penned again.';}})();"));
  app.get('/docs/reference.css',(_req,reply)=>reply.type('text/css; charset=utf-8').send('html{color-scheme:dark;background:#080808;color:#ededed;font-family:system-ui,sans-serif}main{max-width:1000px;margin:0 auto;padding:24px}h1,h2{letter-spacing:-.025em}a{color:#bfa6ff}nav{display:flex;flex-wrap:wrap;gap:12px}section{border-top:1px solid #343434;padding:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#151515;border:1px solid #333;border-radius:10px;padding:12px}code{overflow-wrap:anywhere}summary{cursor:pointer}.playground{margin:18px 0;padding:16px;border:1px solid #555;border-radius:12px}.playground label{display:block;margin:10px 0}.playground input,.playground select,.playground textarea{display:block;box-sizing:border-box;width:100%;margin:5px 0;padding:10px;background:#111;color:#eee;border:1px solid #666;border-radius:6px;font:inherit}.playground textarea{font-family:monospace;resize:vertical}.playground button{margin:6px 8px 6px 0;padding:9px 12px;border-radius:6px;border:1px solid #666;background:#252525;color:#fff;cursor:pointer}.playground button:disabled{opacity:.5;cursor:wait}.request-url{overflow-wrap:anywhere}.live-note{color:#f0c68a}.json-key{color:#bfa6ff}.json-string{color:#a9e3bb}.json-number{color:#8bd5ff}.json-literal{color:#f0c68a}[hidden]{display:none!important}'));
