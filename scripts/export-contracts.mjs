@@ -4,7 +4,9 @@ import {handlers} from '../dist/api/handlers.js';
 import {responseContract,enrichRules,querySchema} from '../dist/documentation-contract.js';
 import {sampleSchema,renderExamples} from '../dist/documentation-examples.js';
 import {renderOpenAPI,renderPostman,filterDocumentation} from '../dist/documentation-policy.js';
-import {publishDocumentation,enrichSchema,publicationMarkdown,agentInstructions} from '../dist/documentation-publisher.js';
+import {publishDocumentation,enrichSchema,publicationMarkdown,machineReferenceMarkdown,agentInstructions} from '../dist/documentation-publisher.js';
+import {contentRecipes} from '../dist/documentation-human.js';
+import {validateContent} from '../dist/resource-content.js';
 import {operationStories} from '../dist/documentation-content.js';
 import {sourceErrors} from './documentation-source.mjs';
 import {automationDocumentation} from './documentation-automation.mjs';
@@ -70,15 +72,27 @@ write('catalog.json',{version:1,operations:items});
 const permissionContract=read('../dist/auth/permissions.json'),editor=read('../dist/editor/registered-schema.json');
 const enabled=filterDocumentation(items,Object.fromEntries(Object.keys(permissionContract.categories).map(k=>[k,'read_write'])));
 const publication=publishDocumentation(enabled,permissionContract,editor);
+for(const recipe of contentRecipes){
+ if(!recipe.nodes.every(name=>editor.nodes[name])||!recipe.marks.every(name=>editor.marks[name]))continue;
+ try{validateContent(recipe.example,false);}catch{publication.coverage.issues.push({path:'guides/editor#'+recipe.id,issue:'Practical content example is not accepted by the existing content validator'});}
+}
+publication.coverage.complete=publication.coverage.issues.length===0;
 const actions=existsSync(new URL('../dist/automation/registry.json',import.meta.url))?read('../dist/automation/registry.json').actions.filter(a=>a.environments.includes('backend')&&a.availability!=='unavailable'):[];
-write('site.json',publication);
-write('coverage.json',publication.coverage);
-write('coverage.md','# Documentation coverage\n\n'+JSON.stringify(publication.coverage,null,2)+'\n');
 write('openapi.json',renderOpenAPI(enabled));
 mkdirSync(new URL('website/docs/',dir),{recursive:true});
 write('website/docs/reference.css',documentationCSS);write('website/docs/site.js',documentationJS);write('website/docs/search-index.json',publication.search);
 writeFileSync(new URL('website/docs/brand.png',dir),readFileSync(new URL('../dist/api/documentation-brand.png',import.meta.url)));
-for(const page of publication.pages){const path='website/docs/'+(page.path?page.path+'/':'');mkdirSync(new URL(path,dir),{recursive:true});write(path+'index.html',renderWebsite(publication,page,enabled,{base:'/docs',apiBase:'https://YOUR_API_HOST/connections/CONNECTION_ID'}));}
+for(const page of publication.pages){
+ const path='website/docs/'+(page.path?page.path+'/':'');mkdirSync(new URL(path,dir),{recursive:true});
+ const html=renderWebsite(publication,page,enabled,{base:'/docs',apiBase:'https://YOUR_API_HOST/connections/CONNECTION_ID'});
+ if(/(?:&quot;|\")\$(?:schema|defs|ref)(?:&quot;|\")\s*:/.test(html)||html.includes('Complete JSON Schema')||html.includes('Explore the schemas'))publication.coverage.issues.push({path:page.path,issue:'Machine definitions must not be rendered into the human website'});
+ if((html.match(/<td\b/g)??[]).length!==(html.match(/class="cell-label"/g)??[]).length)publication.coverage.issues.push({path:page.path,issue:'A property cell is missing its responsive field label'});
+ write(path+'index.html',html);
+}
+publication.coverage.complete=publication.coverage.issues.length===0;
+write('coverage.json',publication.coverage);
+write('coverage.md','# Documentation coverage\n\n'+JSON.stringify(publication.coverage,null,2)+'\n');
+write('site.json',publication);
 write('openapi.draft.json',renderOpenAPI(items,true));
 write('postman.collection.json',renderPostman(enabled));
 write('postman.draft.json',renderPostman(items,true));
@@ -97,7 +111,7 @@ for(const [group,ops] of groups){
 }
 write('llms.txt',index.join('\n')+'\n');
 write('reference.md',publicationMarkdown(publication));
-write('llms-full.txt',agentInstructions+'\n\n'+publicationMarkdown(publication)+'\n\n'+enabled.map(op=>'## '+op.summary+' examples\n'+Object.entries(renderExamples(op)).map(([name,source])=>'### '+name+'\n```\n'+source+'\n```').join('\n\n')).join('\n\n'));
+write('llms-full.txt',agentInstructions+'\n\n'+publicationMarkdown(publication)+'\n\n'+machineReferenceMarkdown(enabled,editor)+'\n\n'+enabled.map(op=>'## '+op.summary+' examples\n'+Object.entries(renderExamples(op)).map(([name,source])=>'### '+name+'\n```\n'+source+'\n```').join('\n\n')).join('\n\n'));
 write('AGENT_INSTRUCTIONS.md',agentInstructions);
 write('agent-contract.json',{version:2,instructions:agentInstructions,baseURL:'https://YOUR_API_HOST/connections/CONNECTION_ID',operations:enabled.map(op=>({...op,examples:renderExamples(op)})),actions,documentation:publication.pages,editor,openapi:renderOpenAPI(enabled)});
 mkdirSync(new URL('guides/',dir),{recursive:true});

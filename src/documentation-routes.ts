@@ -13,7 +13,7 @@ import {parse} from './api/behavior.js';
 import {documentationOrigin,documentationContextPath,issueDocsLaunch,redeemDocsLaunch,browserDocsScope,connectionDocsScope,keyDocsScope,type DocsScope} from './documentation-service.js';
 import {filterDocumentation,renderOpenAPI,renderPostman,type DocOperation} from './documentation-policy.js';
 import {renderExamples} from './documentation-examples.js';
-import {publishDocumentation,publicationMarkdown,agentInstructions,type Publication} from './documentation-publisher.js';
+import {publishDocumentation,publicationMarkdown,machineReferenceMarkdown,agentInstructions,type Publication} from './documentation-publisher.js';
 import {renderWebsite,type WebsiteContext} from './documentation-website.js';
 import {documentationCSS,documentationJS} from './documentation-assets.js';
 const id=z.string().min(1).max(256);
@@ -59,7 +59,8 @@ export function registerDocumentationRoutes(app:FastifyInstance,services?:Downst
   if(format==='llms')return reply.type('text/plain; charset=utf-8').send('# Penned API\n\n'+agentInstructions+'\n\n'+publication.pages.map(p=>'- ['+p.title+']('+origin+docsBase+(p.path?'/'+p.path:'')+') — '+p.summary).join('\n')+'\n');
   const markdown=publicationMarkdown(publication).replaceAll('](/docs',']('+origin+docsBase);
   const examples=items.map(op=>'## '+op.summary+'\n\n'+Object.entries(renderExamples(op)).map(([name,code])=>'### '+name+'\n\n```\n'+code+'\n```').join('\n\n')).join('\n\n');
-  return reply.type(format==='markdown'?'text/markdown; charset=utf-8':'text/plain; charset=utf-8').send(agentInstructions+'\n\n'+(apiBase?'Connection base URL: '+apiBase+'\n\n':'')+markdown+'\n\n'+examples);
+  const machine=format==='llms-full'?'\n\n'+machineReferenceMarkdown(items,!grants||grants.blocks?editor:undefined):'';
+  return reply.type(format==='markdown'?'text/markdown; charset=utf-8':'text/plain; charset=utf-8').send(agentInstructions+'\n\n'+(apiBase?'Connection base URL: '+apiBase+'\n\n':'')+markdown+machine+'\n\n'+examples);
  };
  app.addHook('onSend',async(req,reply,payload)=>{if(req.url==='/docs'||req.url.startsWith('/docs/')||req.url.includes('/docs-launch'))protections(reply);return payload;});
  app.post('/internal/connections/:connectionID/keys/:keyID/docs-launch',async req=>{const p=parse(z.object({connectionID:id,keyID:id}),req.params);return runTransaction(async db=>issueDocsLaunch(db,await requireAccount(db,req.headers.authorization),p.connectionID,p.keyID,playgroundEnabled));});

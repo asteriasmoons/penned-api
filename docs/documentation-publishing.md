@@ -84,8 +84,9 @@ Endpoint slugs are authored independently of display titles. Change prose withou
 | `templates/backend/documentation-guides.ts` | Beginner guides, concepts, tutorials, workflow recipes, glossary and FAQ |
 | `templates/backend/documentation-contract.ts` | Source-mapped response models and operation behavior/conditional grants; expanded task history and attachment descriptor models |
 | `templates/backend/documentation-examples.ts` | cURL, raw HTTP, Swift, JavaScript, TypeScript, Python and shell examples; safe illustrative sampling |
-| `templates/backend/documentation-publisher.ts` | Shared page graph, schema interpretation, cross-links, ordering, search index, coverage and Markdown |
-| `templates/backend/documentation-website.ts` | Semantic server-rendered layout, navigation, breadcrumbs, table of contents, code controls, schema explorer and recovery pages |
+| `templates/backend/documentation-human.ts` | Human-only field presentation, practical content catalog/recipes and guidance, separate from complete machine schemas |
+| `templates/backend/documentation-publisher.ts` | Shared human page graph, cross-links, ordering, search index, coverage and readable Markdown; separate machine appendix |
+| `templates/backend/documentation-website.ts` | Semantic server-rendered layout, navigation, breadcrumbs, table of contents, responsive property records, code controls and recovery pages; no schema explorer |
 | `templates/backend/documentation-assets.ts` | Responsive design tokens, light/dark theme, accessible search, copy controls and persistent language preference |
 | `templates/backend/documentation-policy.ts` | Permission-filtered operation/schema/examples; OpenAPI and Postman contracts |
 | `templates/backend/documentation-service.ts` | One-time handoff, persistent private browser identity and current authority checks |
@@ -198,7 +199,9 @@ Use structured guide sections or a recipe with prerequisites, actual operation I
 
 ### Change design or components
 
-Change the shared renderer/assets rather than generated HTML. Navigation, code examples, method badges, tables, schema inspection, errors and downloads use the same components. Use Lucide icons and existing Penned branding. Language/theme preferences are the only values persisted by the website in local storage; credentials are not stored there.
+Change the shared renderer/assets rather than generated HTML. Navigation, code examples, method badges, responsive property records, errors and downloads use the same components. Use Lucide icons and existing Penned branding. Language/theme preferences are the only values persisted by the website in local storage; credentials are not stored there.
+
+The human website must not expose implementation schemas, including through expandable inspectors. Formatted content is a meaningful API value with practical recipes, not a recursively expanded table of editor properties. Complete definitions remain in OpenAPI, editor integration files and AI bundles. The full AI text export explicitly appends machine contracts; readable Markdown and search use only human content. The implementation report, file map, publishing rules and release/deployment commands are in Builder `Docs/Human-First-Documentation.md`, mirrored to backend `docs/human-first-documentation.md`.
 
 The root element's `data-theme` stores the active palette. The theme button uses a separate `data-theme-toggle` marker, and its click listener targets `button[data-theme-toggle]` explicitly. Never attach the toggle through a bare `[data-theme]` selector after initializing the root palette: that selects `<html>` and makes bubbled page clicks toggle the entire site's theme. Ordinary content, navigation, search and code-copy clicks must not change the selected palette.
 
