@@ -12,8 +12,9 @@ import {playgroundOperation,parsePlaygroundTarget,validatePlaygroundOrigin} from
 import {parse} from './api/behavior.js';
 import {documentationOrigin,documentationContextPath,issueDocsLaunch,redeemDocsLaunch,browserDocsScope,connectionDocsScope,keyDocsScope,type DocsScope} from './documentation-service.js';
 import {filterDocumentation,renderOpenAPI,renderPostman,type DocOperation} from './documentation-policy.js';
-import {renderExamples} from './documentation-examples.js';
-import {publishDocumentation,publicationMarkdown,machineReferenceMarkdown,agentInstructions,type Publication} from './documentation-publisher.js';
+import {publicOperation} from './documentation-public.js';
+import {publicContentGuide} from './documentation-human.js';
+import {publishDocumentation,publicationMarkdown,agentInstructions,type Publication} from './documentation-publisher.js';
 import {renderWebsite,type WebsiteContext} from './documentation-website.js';
 import {documentationCSS,documentationJS} from './documentation-assets.js';
 const id=z.string().min(1).max(256);
@@ -35,9 +36,8 @@ export function registerDocumentationRoutes(app:FastifyInstance,services?:Downst
  if(apiURL.protocol!=='https:'||apiURL.username||apiURL.password||apiURL.search||apiURL.hash||apiURL.pathname!=='/')throw new Error('Invalid Connect API origin');
  const playgroundEnabled=process.env.CONNECT_PLAYGROUND_ENABLED==='true';
  const read=(path:string)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
- const catalog=read('./documentation/catalog.json').operations as DocOperation[],editor=read('./editor/registered-schema.json'),permissions=read('./auth/permissions.json');
- const actions:any[]=catalog.some(op=>op.group==='Shortcuts')?read('./automation/registry.json').actions.filter((a:any)=>a.environments.includes('backend')&&a.availability!=='unavailable'):[];
- const general=read('./documentation/site.json') as Publication;
+ const catalog=read('./private-documentation/catalog.json').operations as DocOperation[],permissions=read('./auth/permissions.json');
+ const general=read('./private-documentation/site.json') as Publication;
  if(!general.coverage.complete)throw new Error('Documentation coverage incomplete; regenerate before publishing');
  const scoped=(grants:Record<string,string>)=>filterDocumentation(catalog,grants);
  const publicItems=scoped(Object.fromEntries(Object.keys(permissions.categories).map(k=>[k,'read_write'])));
@@ -45,22 +45,20 @@ export function registerDocumentationRoutes(app:FastifyInstance,services?:Downst
  const searchPayloads=new WeakMap<Publication,Buffer>();
  const publicationFor=(items:DocOperation[],grants:Record<string,string>)=>{
   const key=JSON.stringify(Object.entries(grants).sort());let publication=publications.get(key);
-  if(!publication){publication=publishDocumentation(items,permissions,grants.blocks?editor:{});if(publications.size>=32)publications.delete(publications.keys().next().value!);publications.set(key,publication);}return publication;
+  if(!publication){publication=publishDocumentation(items,permissions);if(publications.size>=32)publications.delete(publications.keys().next().value!);publications.set(key,publication);}return publication;
  };
  const scopeFor=(req:FastifyRequest,c:ContextRoute,lock=true)=>runTransaction(db=>c.viewID?browserDocsScope(db,c.viewID,browserCookie(req),lock):connectionDocsScope(db,c.connectionID!,c.keyID!,browserCookie(req),lock));
  const context=(c:ContextRoute,scope?:DocsScope):WebsiteContext=>({base:c.base,apiBase:scope?apiOrigin+'/connections/'+encodeURIComponent(scope.connectionID):apiOrigin+'/connections/CONNECTION_ID',...(scope?{connectionName:scope.connectionName,keyName:scope.keyName,spaceName:scope.spaceName,permissions:scope.permissions,playgroundBase:playgroundEnabled&&scope.executionEnabled?c.base:undefined}:{recovery:!!(c.viewID||c.connectionID)})});
- const bundle=(items:DocOperation[],publication:Publication,baseURL?:string,grants?:Record<string,string>)=>({version:2,instructions:agentInstructions,baseURL:baseURL??apiOrigin+'/connections/CONNECTION_ID',...(grants?{permissions:grants}:{}),operations:items.map(op=>({...op,examples:renderExamples(op)})),...(items.some(op=>op.group==='Shortcuts')?{actions:actions.filter(a=>!a.apiBinding||items.some(op=>op.operationId===a.apiBinding.operationID))}:{}),documentation:publication.pages,openapi:renderOpenAPI(items,false,baseURL),...(!grants||grants.blocks?{editor}:{})});
+ const bundle=(items:DocOperation[],publication:Publication,baseURL?:string,grants?:Record<string,string>)=>({version:3,instructions:agentInstructions,baseURL:baseURL??apiOrigin+'/connections/CONNECTION_ID',...(grants?{permissions:grants}:{}),operations:items.map(publicOperation),documentation:publication.pages.filter(p=>!p.aliasOf),openapi:renderOpenAPI(items,false,baseURL),...(!grants||grants.blocks?{contentExamples:publicContentGuide()}:{})});
  const output=(reply:FastifyReply,format:z.infer<typeof formats>,items:DocOperation[],publication:Publication,grants?:Record<string,string>,apiBase?:string,docsBase='/docs')=>{
   protections(reply);reply.header('Content-Disposition','attachment; filename="penned-api-'+format+(format==='markdown'?'.md':['openapi','postman','agent','editor'].includes(format)?'.json':'.txt')+'"');
-  if(format==='openapi')return reply.type('application/json').send(renderOpenAPI(items,false,apiBase));
-  if(format==='postman')return reply.type('application/json').send(renderPostman(items,false,apiBase));
+  if(format==='openapi')return reply.type('application/json').send(renderOpenAPI(items,false,apiBase??apiOrigin+'/connections/CONNECTION_ID'));
+  if(format==='postman')return reply.type('application/json').send(renderPostman(items,false,apiBase??apiOrigin+'/connections/CONNECTION_ID'));
   if(format==='agent')return reply.type('application/json').send(bundle(items,publication,apiBase,grants));
-  if(format==='editor'){if(grants&&!['read','write','read_write'].includes(grants.blocks??''))throw new AccessError(403,'insufficient_permission');return reply.type('application/json').send(editor);}
-  if(format==='llms')return reply.type('text/plain; charset=utf-8').send('# Penned API\n\n'+agentInstructions+'\n\n'+publication.pages.map(p=>'- ['+p.title+']('+origin+docsBase+(p.path?'/'+p.path:'')+') — '+p.summary).join('\n')+'\n');
+  if(format==='editor'){if(grants&&!['read','write','read_write'].includes(grants.blocks??''))throw new AccessError(403,'insufficient_permission');return reply.type('application/json').send(publicContentGuide());}
+  if(format==='llms')return reply.type('text/plain; charset=utf-8').send('# Penned API\n\n'+agentInstructions+'\n\n'+publication.pages.filter(p=>!p.aliasOf).map(p=>'- ['+p.title+']('+origin+docsBase+(p.path?'/'+p.path:'')+') — '+p.summary).join('\n')+'\n');
   const markdown=publicationMarkdown(publication).replaceAll('](/docs',']('+origin+docsBase);
-  const examples=items.map(op=>'## '+op.summary+'\n\n'+Object.entries(renderExamples(op)).map(([name,code])=>'### '+name+'\n\n```\n'+code+'\n```').join('\n\n')).join('\n\n');
-  const machine=format==='llms-full'?'\n\n'+machineReferenceMarkdown(items,!grants||grants.blocks?editor:undefined):'';
-  return reply.type(format==='markdown'?'text/markdown; charset=utf-8':'text/plain; charset=utf-8').send(agentInstructions+'\n\n'+(apiBase?'Connection base URL: '+apiBase+'\n\n':'')+markdown+machine+'\n\n'+examples);
+  return reply.type(format==='markdown'?'text/markdown; charset=utf-8':'text/plain; charset=utf-8').send(agentInstructions+'\n\n'+(apiBase?'Connection base URL: '+apiBase+'\n\n':'')+markdown);
  };
  app.addHook('onSend',async(req,reply,payload)=>{if(req.url==='/docs'||req.url.startsWith('/docs/')||req.url.includes('/docs-launch'))protections(reply);return payload;});
  app.post('/internal/connections/:connectionID/keys/:keyID/docs-launch',async req=>{const p=parse(z.object({connectionID:id,keyID:id}),req.params);return runTransaction(async db=>issueDocsLaunch(db,await requireAccount(db,req.headers.authorization),p.connectionID,p.keyID,playgroundEnabled));});

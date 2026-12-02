@@ -1,162 +1,231 @@
-# Human-First Documentation Implementation Report
+# Penned Documentation: Authored Activities and Public Publication Boundaries
 
-## Publishing Standard
+This is a private implementation report. Do not publish this report, the source
+projects, private review files or the entire backend build directory as a website.
+The generated report appends the actual Create Document article at the end.
 
-The website teaches developers how to use Penned. It does not display the
-editor's implementation schema, even behind expandable controls. Complete
-technical definitions belong in machine-readable downloads, not in instructional
-pages, search results or the readable Markdown reference.
+## The Methodology Changed
 
-This is a presentation change. It does not change accepted requests, validators,
-response contracts, supported content, authentication or API execution.
+The old system walked internal request and response models, filled descriptions
+from a property-name dictionary, and published nearly everything it found. Its
+second revision changed that presentation into field groups and mobile cards but
+still chose content primarily from those models. It also copied complete editor
+definitions and internal operation metadata into downloads. That approach has
+been removed from the public publishing path, not restyled again.
 
-## What Changed
+The new source is an editorial catalog of user activities. Each supported public
+operation has its own written purpose, scenario, prerequisites, first request,
+relevant result, useful options, necessary inputs, recovery guidance and related
+activities. A separate authored navigation catalog decides which objectives
+belong together, such as creating writing, keeping a daily journal, organizing
+folders, managing tasks or running a prepared automation. Backend resource groups
+no longer determine the primary navigation or page narrative.
 
-### Human-facing content
+Internal contracts are used to confirm that an operation is enabled, enforce the
+existing permission selection, check supported fields and validate authored
+examples. They do not decide which properties to publish, generate field prose,
+construct the public narrative or determine the amount of documentation.
 
-- Removed the endpoint schema explorer, recursive property inspectors and raw
-  JSON Schema panels. They are not merely collapsed or hidden with CSS.
-- Replaced recursive schema-to-table rendering with a separate human field
-  projection. A formatted document or content block is explained as one meaningful
-  value with a practical content example, not as hundreds of implementation rows.
-- Kept useful API fields, required/optional information, types, accepted choices,
-  limits, defaults and scalar examples. Short business objects, such as pagination,
-  recurrence and batch-edit options, receive bounded, purpose-specific field groups.
-- Stopped showing raw query schemas. Query fields now explain their meaning,
-  supported choices, constraints and omission behavior.
-- Replaced `/docs/data-models/editor` with a supported-content catalog. Its existing
-  URL still works, but it no longer displays the registered editor definitions.
-- Updated content, error and block-operation explanations to refer to practical
-  requests and useful settings rather than telling readers to study editor internals.
-- Added six finite content recipes: headings/captions, text formatting/links,
-  lists/checklists, callouts/Grid Cards/toggles, tables, and code/separators.
-  Additional guidance covers new versus existing block IDs, safe replacement,
-  attachments, nested documents, collections and configured custom blocks/widgets.
-- Classified all 56 currently registered content types as user-facing content or
-  supporting structure. All eight registered text formats have guidance. A new
-  type or format needs an explicit publishing decision rather than a schema dump.
-- Retained permanent page routes and existing guide fragments when changing their
-  visible headings. Old endpoint inspector fragments now land at the request
-  fields; there is no inspector there.
+A missing activity, recovery instruction or objective assignment stops generation.
+There is no fallback that turns a new endpoint or model into generic documentation.
 
-### Machine-readable contracts
+## How Information Is Selected
 
-OpenAPI, registered editor definitions, endpoint contracts, catalog and Postman
-exports are still generated from the original authoritative sources. The human
-field projection never feeds a validator or machine contract exporter.
+The author decides what helps someone perform the activity or use its result.
+Most readers reach a usable request after a brief purpose and prerequisite list.
+Options are scenarios, not a recursive list of settings. Results show the useful
+part of a coherent illustrative response, not every response variation.
 
-`agent-contract.json` retains complete operations, request/response definitions,
-editor definitions and OpenAPI. Resource AI files retain complete operations.
-`llms-full.txt` now explicitly appends the full request/response contracts and
-registered editor definitions instead of relying on human pages to carry them.
-The runtime full-AI download does the same **after** existing permission filtering;
-the editor appendix is omitted when that connection lacks block access.
+Concise references contain only explicitly selected external inputs. A plain
+optional value is a short sentence, not a screen-sized property card. Common
+requirements are taught in shared guides and linked from activities. Concrete
+IDs, dates, titles, choice values and task examples are explained in context.
 
-The readable `reference.md` and resource Markdown use the human presentation.
-Machine files remain available through the existing download routes. The Downloads
-page distinguishes readable guides from integration files; ordinary readers do
-not need to open those files to follow a content recipe.
+For example, the Create Document lesson first creates My Daily Journal. It then
+shows a subtitle, writing, folder placement, a nested page and a usable icon.
+Applying appearance is a related saved-style activity, not an invitation to
+publish the private appearance model. Content examples teach paragraphs, headings,
+captions, formatting, links, lists, checklists, callouts, Grid Cards, toggles,
+tables, code and separators. Attachments, nested pages and collections use their
+supported workflows rather than invented content APIs.
 
-### Responsive property presentation
+## Incorrect and Generic Descriptions
 
-One shared Markdown table renderer covers request/response fields, parameters,
-headers, permissions, errors and content catalogs across the platform.
+The property-description fallback is no longer a public content source. Neither
+similar data types nor matching names supply published descriptions or examples.
 
-On a narrow viewport or a content column of 660 pixels or less, each row becomes
-a compact vertical property record. Field names lead the record; small type and
-presence fields can share a row; descriptions and examples use its full width.
-Every cell carries a visible mobile label derived from its column heading.
-Table roles and column headings remain available to assistive technology.
+The previous enrichment routine also cloned shared schema objects while retaining
+their shared identity: assigning the first description to a shared Boolean or
+text object could make unrelated fields reuse it. The compatibility clone now
+does not infer descriptions at all, and it breaks that shared-object aliasing.
+The private model remains available for internal review; it is not a public guide.
 
-The old minimum column widths no longer apply to these tables. Long values wrap
-within their own cell. Code examples keep their own horizontal scrolling rather
-than forcing the entire page sideways. Theme colors and existing typography,
-spacing conventions, navigation and code controls are reused.
+The new material does not describe deleted, trashed, restored or isFavorite as
+creation flags. Removal/restoration outcomes are explained for their own activity,
+and isFavorite explicitly means the document's star. Modified-date filters refer
+to last update time, not creation. Task occurrence IDs, accepted-request IDs,
+shortcut run IDs and document IDs are obtained from the specific response that
+produces them. dailyNoteDate uses a real YYYY-MM-DD example. The icon lesson uses
+the actual doc.text default or an icon read from an existing document.
 
-## Canonical Files and Integrated Mirrors
+Review also corrected concrete old assumptions: task creation does not return a
+current occurrence ID in its short confirmation; changing daily-note settings
+does not create a made-up settings resource ID; webhook retries use the
+subscription's revision, not a revision from the delivery list. Signed-upload
+examples use a checksum paired with an explicitly described file rather than a
+random digest unrelated to the example.
 
-| Canonical Builder file | Backend mirror / reason |
+## Public and Private Are Separate
+
+`dist/private-documentation/` contains the full internal catalog, source-grounded
+review information, internal publication graph and publishing findings.
+`dist/api/endpoint-contracts.json` and `dist/editor/registered-schema.json` remain
+internal backend artifacts. No documentation route serves these locations.
+
+Only `dist/documentation/` is a publishable documentation output tree. The
+generator rebuilds that owned tree so obsolete files cannot survive regeneration.
+Public output is constructed from explicit allowlists, not a copied internal
+operation with a few fields removed. Every emitted text/JSON/HTML/JS/CSS file is
+also checked for recognizable private definitions and inspector content.
+
+The website, search, readable Markdown, public catalogs, AI files, LLM files,
+OpenAPI and Postman all use the same authored source and boundary. They no longer
+include complete editor definitions, recursive model definitions, action
+registries, private source paths, internal dependencies, scope rules, coverage
+metadata, raw response models, private storage locations or proprietary settings
+catalogs. Internal OpenAPI extensions are gone. Draft engineering exports are
+kept outside the public tree. Foundation generation also places its older
+blueprints under private-review rather than a publishable Connect directory.
+
+This does not remove the externally necessary content structure: the guide shows
+a finite working paragraph or checklist request because the existing API needs
+that format. A configured file or shortcut definition can be passed through the
+supported API without documenting its unrelated private internals. Actual API
+responses and accepted behavior are unchanged.
+
+## Downloads and Compatibility
+
+- OpenAPI remains OpenAPI 3.1. It contains authored public request fields,
+  examples, URLs, required headers and useful response information, not a copy
+  of internal models. It is deliberately scoped, not an exhaustive validator.
+- Postman remains Collection 2.1, with meaningful requests and instructions for
+  obtaining each required value. Set your own key and item IDs before sending.
+- AI/catalog JSON uses publication version 3. Its operations are curated public
+  instructions; the raw `editor` and `actions` exports have been removed.
+  `contentExamples` provides finite content recipes instead.
+- Markdown and LLM files contain the authored guides and activity instructions,
+  without appended internal contracts or duplicated schema material.
+- The existing editor download URL and legacy filename remain usable, but now
+  return public content examples. Consumers of the former private editor-registry
+  shape must migrate; retaining that leak for compatibility would violate the
+  requested publication boundary.
+- Operation URLs/methods, connection-specific addresses, public endpoint behavior,
+  authorization and execution are unchanged. The privacy removal changes the
+  documentation payloads, not the API's stored data or execution contracts.
+
+Old page addresses remain usable as activity pages or navigation aliases. The
+main navigation uses authored objectives. Search omits duplicate alias pages.
+Connection filtering still happens before the public projection; current grants
+still control the playground and authorized downloads. The former launch-cookie,
+key, origin and request-marker checks have not been weakened or replaced.
+
+Existing downloaded copies and independently hosted old publications cannot be
+retracted by local regeneration. Redeploy the reviewed server and replace any
+separately hosted older documentation tree; never publish the entire build root.
+
+## Reading on Mobile
+
+Property cards and their repeated Type/Presence/Description/Example labels have
+been removed from both markup and CSS. Instructional paragraphs, short lists,
+useful headings and finite examples are the primary reading experience.
+Optional language examples are grouped behind one Use another language control;
+the first useful request is already in the lesson. Code scrolls in its own area,
+while prose wraps within the article. Mobile section gaps and heading spacing
+are tighter without changing Penned's palette, branding or theme controls.
+
+The theme handler remains isolated to `button[data-theme-toggle]`. Existing search,
+navigation, code-copy behavior, language preference and live playground controls
+remain. The language fallback now also works for lessons whose appropriate first
+example is JavaScript rather than cURL.
+
+## Canonical Changes and Backend Mirrors
+
+| Builder source | Backend mirror and responsibility |
 | --- | --- |
-| `templates/backend/documentation-human.ts` | New `src/documentation-human.ts`: human-only field projection, content catalog, formatting, recipes and practical explanations; separate from machine schemas |
-| `templates/backend/documentation-publisher.ts` | `src/documentation-publisher.ts`: use human fields throughout endpoint/model pages, preserve route fragments, generate useful content pages and separate the machine appendix |
-| `templates/backend/documentation-website.ts` | `src/documentation-website.ts`: remove schema inspectors; shared semantic table cells with mobile labels; expandable business field groups |
-| `templates/backend/documentation-assets.ts` | `src/documentation-assets.ts`: compact responsive records and independently scrollable code; existing client JavaScript remains unchanged |
-| `templates/backend/documentation-guides.ts` | `src/documentation-guides.ts`: practical content guidance and beginner-friendly references; optional stable section IDs |
-| `templates/backend/documentation-routes.ts` | `src/documentation-routes.ts`: append complete contracts only to the existing full-AI text download; no authorization, route registration or execution changes |
-| `templates/api/export-contracts.mjs` | `scripts/export-contracts.mjs`: full machine appendix, recipe validation and website publishing checks |
-| `engine/documentation_install.py` | Refresh the new report along with existing documentation-owned sources |
-| `engine/documentation.py` | Include this report in fresh generated backends |
-| `Docs/Documentation-Publishing.md` | `docs/documentation-publishing.md`: update architecture and human-first maintenance rules |
-| `Docs/Human-First-Documentation.md` | `docs/human-first-documentation.md`: this implementation report and deployment instructions |
+| `templates/backend/documentation-activities.ts` | New `src/documentation-activities.ts`: individually authored operation lessons and selected inputs |
+| `templates/backend/documentation-lessons.ts` | New `src/documentation-lessons.ts`: explicit objective membership and activity-specific recovery prose |
+| `templates/backend/documentation-public.ts` | New `src/documentation-public.ts`: allowlisted public contracts, scope-aware lesson selection, tool exports and publication boundary checks |
+| `templates/backend/documentation-publisher.ts` | `src/documentation-publisher.ts`: activity-first page graph, stable routes, goal indexes, links and human Markdown; removes schema-walking publication |
+| `templates/backend/documentation-guides.ts` | `src/documentation-guides.ts`: rewritten practical setup, content, workflow, file, schedule, collection and help guides |
+| `templates/backend/documentation-human.ts` | `src/documentation-human.ts`: finite content recipes, not editor-model interpretation |
+| `templates/backend/documentation-examples.ts` | `src/documentation-examples.ts`: language examples from authored requests and actual example URL values; internal sampler stays private |
+| `templates/backend/documentation-policy.ts` | `src/documentation-policy.ts`: existing permission filter retained; public render functions delegate to authored external contracts |
+| `templates/backend/documentation-routes.ts` | `src/documentation-routes.ts`: private input path, curated downloads/native AI bundle, legacy editor URL returns content examples; execution checks retained |
+| `templates/backend/documentation-website.ts` | `src/documentation-website.ts`: objective navigation, reading-oriented pages and no property-card renderer |
+| `templates/backend/documentation-assets.ts` | `src/documentation-assets.ts`: removes card layout; compact reading spacing; independent code scrolling and language fallback |
+| `templates/api/export-contracts.mjs` | `scripts/export-contracts.mjs`: separate private/public outputs, authored-example checks, whole-public-tree audit and actual article/report generation |
+| `templates/api/preview-documentation.mjs` | `scripts/preview-documentation.mjs`: private inputs but only approved public routes/downloads |
+| `engine/documentation.py` | Private foundation reviews; canonical modules/reports included in fresh generation |
+| `engine/documentation_install.py` | Documentation-owned refresh and current handbook/README directions; no unrelated backend overwrite |
+| `Docs/Documentation-Publishing.md` | `docs/documentation-publishing.md`: current maintenance architecture and regeneration procedure |
+| `Docs/Human-First-Documentation.md` | `docs/human-first-documentation.md`: this private report template; generation embeds the actual article into `docs/human-first-implementation-report.md` |
+| Builder `README.md` | Updated documentation-generation instructions; the installer updates only the backend README documentation paragraph |
 
-Generated `dist/documentation/` contains the rebuilt pages, search index, readable
-Markdown, coverage report and machine exports. Do not manually edit those outputs.
+Generated pages, search and exports are replaced under `dist/documentation/`.
+The example article is generated at `dist/documentation/examples/create-document.md`
+from the same Page object used for the website. No generated HTML was patched.
 
-## Preservation and Verification
+## What Checks Establish, and What They Do Not
 
-Backend documentation compilation and generation completed with **116 enabled
-operations, 14 resource groups, 192 pages and zero coverage issues**. The separate
-draft report still identifies the intentionally disabled publication-state
-operation; this does not represent a missing enabled endpoint.
+Backend TypeScript compilation and documentation generation have been performed.
+Publishing checks verify that authored requests are accepted by the existing
+request validators, finite content examples are accepted by the existing content
+validator, each enabled operation has an authored lesson/objective/recovery,
+links resolve and the complete public output tree respects the boundary.
 
-The generated HTML and human page graph were inspected for recursive editor rows,
-raw `$ref` / `$defs` / `$schema` definitions and removed inspector panels; none
-remain. Every generated table cell has its responsive label. These publishing
-conditions are now checked during generation, not only in this report. Content
-recipes are passed through the existing content validator on cloned examples;
-generated block IDs are discarded so example output stays deterministic.
+Those are publishing safeguards, not proof that prose is useful, every example
+has run with live records, mobile rendering is correct or the release is approved.
+This report includes the real article so its reading quality can be evaluated.
+No tests, iOS builds, device operations, production requests, database changes or
+deployments were performed. Physical-device and deployed interaction remain
+unconfirmed. API handlers, validators, execution authorization, data storage,
+native interactions and synchronization implementations were left unchanged.
 
-SHA-256 comparisons confirmed these generated files were byte-for-byte unchanged:
+## Maintain This Standard
 
-- `dist/documentation/catalog.json`
-- `dist/documentation/openapi.json`
-- `dist/documentation/editor-schema.json`
-- `dist/documentation/postman.collection.json`
-- `dist/api/endpoint-contracts.json`
+1. Author a lesson for a new public operation in `documentation-activities.ts`.
+   Choose a real goal, first request, result and only useful external fields.
+2. Assign it explicitly to an objective and write recovery guidance in
+   `documentation-lessons.ts`; do not infer those from route or property names.
+3. Cite and review the actual behavior privately. Contracts confirm examples and
+   supported inputs; they do not automatically create public content.
+4. Add a finite content recipe when it helps someone create a supported result.
+   Do not publish a registered definition or recursively document its attributes.
+5. Refresh the backend, regenerate, read the actual article and review tool
+   downloads. Do not approve a release merely because machine checks passed.
 
-The API handlers, request behavior, content validator, authorization, permission
-catalog, documentation filtering, access/session service and playground controls
-were also unchanged. The website client JavaScript remains unchanged, including
-the isolated `button[data-theme-toggle]` handler and persistent language choice.
+## Exact Regeneration and Deployment Commands
 
-No tests, iOS builds, device interaction, production deployment, database changes,
-release-approval changes or Railway variable changes were performed. Responsive
-behavior is implemented in shared markup/CSS; visual behavior on physical phones,
-tablets and deployed browsers remains unconfirmed in this no-tests delivery.
-
-## Regenerate and Review
+Review and apply only documentation-owned changes:
 
 ```shell
 cd /Users/asteriasmoons/Desktop/penned-api-builder
 python3 builder.py refresh-documentation penned
 python3 builder.py refresh-documentation penned --apply
-
 cd /Users/asteriasmoons/Desktop/penned-api
 npm run docs:generate
 npm run docs:preview
 ```
 
-`docs:generate` compiles the backend and regenerates documentation; it does not
-run tests or build iOS. `docs:preview` serves a public, read-only local site without
-database access or live execution. Check `dist/documentation/coverage.json` and
-review the changed sources before release.
+Read this generated implementation report and the Create Document article before
+deployment. The private publishing findings are in
+`dist/private-documentation/quality.json`, not a public coverage download.
 
-## Deploy the Reviewed Documentation
-
-This change does not need a new database migration, URL, secret, feature flag or
-worker configuration. The existing `penned-api` service serves the pages. Worker
-execution code was not changed and a worker deployment is not required for this
-documentation update.
-
-**Release approval is still required.** The existing approval file hashes release
-sources and must cover the new `src/documentation-human.ts` plus changed source
-and script bytes. It was intentionally not rewritten or marked approved by this
-implementation. A generation pass is not production-release approval.
-
-To prepare the exact hash map for review without changing approval:
+The existing release gate requires reviewed hashes for the changed source files.
+It has not been disabled or silently re-approved. To prepare, without changing
+approval, the exact current hash map for the release maintainer:
 
 ```shell
-cd /Users/asteriasmoons/Desktop/penned-api
 node --input-type=module <<'NODE'
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -165,48 +234,39 @@ const hashes=Object.fromEntries(requiredReleaseFiles(process.cwd()).map(path=>[
   path,createHash('sha256').update(readFileSync(path)).digest('hex')
 ]));
 writeFileSync('/tmp/penned-docs-release-hashes.json',JSON.stringify(hashes,null,2)+'\n');
-console.log('Review candidate: /tmp/penned-docs-release-hashes.json');
 NODE
 ```
 
-After the release maintainer has reviewed/approved the release under the existing
-process, update `deployment/release-approval.json` with those exact reviewed
-hashes and the actual approved release metadata. Do not reuse stale hashes,
-disable the gate, or claim tests ran when they did not. Then:
+Only after actual release review, update `deployment/release-approval.json` with
+the reviewed map and accurate approval metadata through the existing process.
+Do not claim tests ran when they did not. Verify the approved artifact:
 
 ```shell
 npm run deploy:check:artifacts
 ```
 
-Commit only the reviewed documentation sources, scripts, reports and approval
-update, then push the existing deployment branch if using the current GitHub
-integration. Do not stage unrelated work. Alternatively, from the already linked
-Railway project, explicitly target the existing service:
+Then either push the specifically reviewed files on the existing GitHub deployment
+branch, or upload from the already linked Penned API Railway project:
 
 ```shell
+railway status
 railway up --service penned-api --environment production
 ```
 
-The command uploads local source and deploys it; it is **not** executed by this
-documentation task. Do not use `--new` or create another project/service. Railway's
-existing pre-deploy command still verifies approval bytes and deployed environment
-flags. Leave those flags and the worker settings unchanged for this update.
-See [Railway's deployment command reference](https://docs.railway.com/cli/up).
+Confirm the project shown by `railway status` before uploading. Do not create a new
+project or service. This targets the existing API service; no worker configuration,
+feature flags, secrets or new migrations are needed for this documentation update.
+The existing Railway pre-deploy checks remain required. Command syntax follows
+[Railway's CLI reference](https://docs.railway.com/cli/up).
 
-After deployment, confirm `/docs`, an existing bookmark, the content guide, the
-Create Document reference, mobile property records, theme preference, downloads
-and an appropriately scoped connection page through the normal release review.
+These deployment commands were documented, not executed. Review current and
+bookmarked pages, scoped downloads, the playground, theme preference and mobile
+reading during normal release acceptance. Do not publish private review folders.
 
-## Extending the Human Publisher
+## Actual Generated Create Document Article
 
-Add useful field explanations or content recipes to `documentation-human.ts`
-and guide prose to `documentation-guides.ts`. Keep stable page paths and section
-IDs when changing titles. New block types must be classified and given practical
-guidance; do not solve missing guidance by expanding their definitions into tables.
-Business fields may expose meaningful constraints and examples, but editor
-attributes, marks and child structures must not be recursively enumerated.
+The following is inserted by the exporter from the actual article, not a manually
+written proposal. The rendered website adds its normal navigation, optional
+language controls and authorized playground around this same instructional text.
 
-Update the real contracts only when actual API behavior is intentionally changing,
-not to make the website shorter. Machine exporters continue to use complete
-authoritative definitions. Refresh the backend mirrors, regenerate and review the
-coverage report whenever publishing behavior changes.
+<!-- GENERATED_CREATE_DOCUMENT_ARTICLE -->

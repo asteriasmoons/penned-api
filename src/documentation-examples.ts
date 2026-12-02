@@ -1,4 +1,5 @@
 import type {DocOperation,Schema} from './documentation-policy.js';
+import type {RequestLesson} from './documentation-activities.js';
 // Samples are illustrative and checked against the real handler validator by the
 // export script. They are not asserted to refer to real resources or live credentials.
 export function sampleSchema(s:Schema,root:Schema=s,key='',depth=0,includeOptional=false):any{
@@ -31,23 +32,23 @@ export function sampleSchema(s:Schema,root:Schema=s,key='',depth=0,includeOption
  if(s.type==='string')return (['title','name','viewName'].includes(key)?'Project notes':'Example').padEnd(s.minLength??1,'x');
  return {};
 }
-export function examplePath(d:DocOperation){
- let path=d.path.replace(/\{([^}]+)\}/g,(_m,k)=>k==='date'?'2026-01-01':'REPLACE_WITH_'+String(k).toUpperCase());
- if(d.path==='/v1/search')path+='?q=example';
- if(d.path==='/v1/ids/resolve')path+='?id=REPLACE_WITH_ID';
+export function examplePath(d:DocOperation,lesson?:RequestLesson){
+ let path=d.path.replace(/\{([^}]+)\}/g,(_m,k)=>lesson?encodeURIComponent(lesson.parameters?.[k]??(()=>{throw new Error('Author the example URL parameter '+d.operationId+':'+k);})()):'REPLACE_WITH_'+String(k).toUpperCase());
+ if(lesson?.query&&Object.keys(lesson.query).length)path+='?'+new URLSearchParams(lesson.query);
  return path;
 }
-export function renderExamples(d:DocOperation):Record<string,string>{
- const path=examplePath(d),mutation=!['GET','HEAD'].includes(d.method),body=d.exampleValidated&&mutation?JSON.stringify(d.requestExamples?.find(e=>e.title!=='Minimal request')?.body??d.requestExample):undefined;
- if(mutation&&body===undefined)return {};
- const idem=d.idempotencyKey==='required'||d.transport==='multipart',jsonBody=body!==undefined;
+export function renderExamples(d:DocOperation,lesson?:RequestLesson):Record<string,string>{
+ const path=examplePath(d,lesson),mutation=!['GET','HEAD'].includes(d.method),value=lesson?lesson.body:d.requestExample,body=mutation&&value!==undefined?JSON.stringify(value):undefined;
+ const idem=d.idempotencyKey==='required'||['signed','complete','url','multipart'].includes(value?.mode),jsonBody=body!==undefined;
+ const extraHeaders={...(mutation&&d.preferSupported!==false?{Prefer:'return=minimal'}:{}),...(lesson?.headers??{})};
  const lines=[
   'curl -X '+d.method+' "$PENNED_API_BASE'+path+'"',
   '  -H "Authorization: Bearer $PENNED_API_KEY"',
+  ...Object.entries(extraHeaders).map(([name,value])=>'  -H "'+name+': '+value+'"'),
   ...(idem?['  -H "Idempotency-Key: $PENNED_IDEMPOTENCY_KEY"']:[]),
   ...(jsonBody?['  -H "Content-Type: application/json"','  --data '+ "'"+body.replace(/'/g,"'\\''")+"'"]:[])
  ];
- const headerLines=['"Authorization": "Bearer " + key',...(idem?['"Idempotency-Key": idempotencyKey']:[]),...(jsonBody?['"Content-Type": "application/json"']:[])];
+ const headerLines=['"Authorization": "Bearer " + key',...Object.entries(extraHeaders).map(([name,value])=>JSON.stringify(name)+': '+JSON.stringify(value)),...(idem?['"Idempotency-Key": idempotencyKey']:[]),...(jsonBody?['"Content-Type": "application/json"']:[])];
  const js='const base = process.env.PENNED_API_BASE;\nconst key = process.env.PENNED_API_KEY;\nconst idempotencyKey = process.env.PENNED_IDEMPOTENCY_KEY;\nconst response = await fetch(base + '+JSON.stringify(path)+', {\n  method: '+JSON.stringify(d.method)+',\n  headers: { '+headerLines.join(', ')+' }'+(jsonBody?',\n  body: JSON.stringify('+body+')':'')+'\n});\nif (!response.ok) throw new Error(await response.text());\n'+(d.transport==='binary'?'const bytes = await response.arrayBuffer();':'const result = await response.json();');
  const ts=js.replace('const base = process.env.PENNED_API_BASE;','const base: string = process.env.PENNED_API_BASE!;').replace('const key = process.env.PENNED_API_KEY;','const key: string = process.env.PENNED_API_KEY!;').replace('const idempotencyKey = process.env.PENNED_IDEMPOTENCY_KEY;','const idempotencyKey: string = process.env.PENNED_IDEMPOTENCY_KEY!;');
  const py='import os, json, urllib.request\nbase = os.environ["PENNED_API_BASE"]\nheaders = {"Authorization": "Bearer " + os.environ["PENNED_API_KEY"]'+(idem?', "Idempotency-Key": os.environ["PENNED_IDEMPOTENCY_KEY"]':'')+(jsonBody?', "Content-Type": "application/json"':'')+'}\nrequest = urllib.request.Request(base + '+JSON.stringify(path)+', headers=headers, method='+JSON.stringify(d.method)+(jsonBody?', data='+JSON.stringify(body)+'.encode("utf-8")':'')+')\nwith urllib.request.urlopen(request) as response:\n    '+(d.transport==='binary'?'result = response.read()':'result = json.load(response)');
@@ -63,6 +64,17 @@ export function renderExamples(d:DocOperation):Record<string,string>{
   for(const key of ['JavaScript','TypeScript'])examples[key]=examples[key].replace('"Authorization": "Bearer " + key','"Authorization": "Bearer " + key, "If-Match": process.env.PENNED_REVISION'+(key==='TypeScript'?'!':''));
   examples.Python=examples.Python.replace('headers = {','headers = {"If-Match": os.environ["PENNED_REVISION"], ');
   examples.Swift=examples.Swift.replace('let (data, response)','// revision is the current saved shortcut revision.\nrequest.setValue(revision, forHTTPHeaderField: "If-Match")\nlet (data, response)');
+ }
+ if(lesson&&Object.keys(extraHeaders).length){
+  const headers=Object.entries(extraHeaders);
+  examples.Python=examples.Python.replace('headers = {','headers = {'+headers.map(([k,v])=>JSON.stringify(k)+': '+JSON.stringify(v)).join(', ')+', ');
+  examples.Swift=examples.Swift.replace('let (data, response)',headers.map(([k,v])=>'request.setValue('+JSON.stringify(v)+', forHTTPHeaderField: '+JSON.stringify(k)+')').join('\n')+'\nlet (data, response)');
+  examples['Raw HTTP']=examples['Raw HTTP'].replace('Authorization: Bearer YOUR_API_KEY','Authorization: Bearer YOUR_API_KEY\n'+headers.map(([k,v])=>k+': '+v).join('\n'));
+ }
+ if(d.transport==='binary'){
+  const filename=d.path.endsWith('/thumbnail')?'attachment-preview':'meeting-notes.pdf';
+  examples.cURL+=' \\\n  --output '+JSON.stringify(filename);
+  examples.Shell=examples.Shell.trimEnd()+' \\\n  --output '+JSON.stringify(filename)+'\n';
  }
  return examples;
 }

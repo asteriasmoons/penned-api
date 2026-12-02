@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {renderWebsite} from '../dist/documentation-website.js';
 import {documentationCSS,documentationJS} from '../dist/documentation-assets.js';
 const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-const publication=read('../dist/documentation/site.json'),items=read('../dist/documentation/catalog.json').operations.filter(op=>op.enabled);
+const publication=read('../dist/private-documentation/site.json'),items=read('../dist/private-documentation/catalog.json').operations.filter(op=>op.enabled);
 const search=gzipSync(JSON.stringify(publication.search));
 let port=Number(process.env.DOCS_PORT??4325);
 const server=createServer((req,res)=>{

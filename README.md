@@ -32,7 +32,7 @@ Deployment commands are intentionally gated. Review docs/DEPLOYMENT.md before co
 
 ## Documentation Publishing
 
-See [Documentation Publishing](docs/documentation-publishing.md) for permanent public and connection-context routes, the secure access/execution separation, canonical Builder sources, all generated artifacts, regeneration commands and coverage requirements. `npm run docs:generate` uses the existing backend build to generate the documentation; it does not run tests or native builds. `npm run docs:preview` serves a local public-only preview without database or execution access. Permanent changes belong in `penned-api-builder`, then use its documentation-only refresh command. Production deployment remains subject to the existing release approval process.
+See [Documentation Publishing](docs/documentation-publishing.md) for the authored activity catalog, permanent routes, public/private boundary, scoped tool exports and canonical Builder workflow. `npm run docs:generate` compiles and regenerates the documentation without tests or native builds. Read `docs/human-first-implementation-report.md` for the actual generated Create Document article; review private publishing findings in `dist/private-documentation/quality.json`. `npm run docs:preview` serves a public-only local preview without database or execution access. Production deployment still requires the existing reviewed release approval.
 
 ## Verification limitations
 

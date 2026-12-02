@@ -1,11 +1,13 @@
-import {writeFileSync,readFileSync,mkdirSync,existsSync,rmSync} from 'node:fs';
+import {writeFileSync,readFileSync,mkdirSync,readdirSync,rmSync} from 'node:fs';
 import {z} from 'zod';
 import {handlers} from '../dist/api/handlers.js';
 import {responseContract,enrichRules,querySchema} from '../dist/documentation-contract.js';
-import {sampleSchema,renderExamples} from '../dist/documentation-examples.js';
+import {sampleSchema} from '../dist/documentation-examples.js';
 import {renderOpenAPI,renderPostman,filterDocumentation} from '../dist/documentation-policy.js';
-import {publishDocumentation,enrichSchema,publicationMarkdown,machineReferenceMarkdown,agentInstructions} from '../dist/documentation-publisher.js';
+import {publishDocumentation,enrichSchema,publicationMarkdown,pageMarkdown,agentInstructions} from '../dist/documentation-publisher.js';
 import {contentRecipes} from '../dist/documentation-human.js';
+import {publicContentGuide} from '../dist/documentation-human.js';
+import {activityFor,authoredActivity,publicOperation,publicationIssues} from '../dist/documentation-public.js';
 import {validateContent} from '../dist/resource-content.js';
 import {operationStories} from '../dist/documentation-content.js';
 import {sourceErrors} from './documentation-source.mjs';
@@ -64,20 +66,28 @@ writeFileSync(new URL('../dist/api/endpoint-contracts.json',import.meta.url),JSO
 const items=contracts.flatMap(c=>c.documentation?[c.documentation]:[]).concat(await automationDocumentation(import.meta.url));
 for(const model of items){if(operationStories[model.operationId]){model.summary=operationStories[model.operationId].title;model.description=operationStories[model.operationId].overview;}if(model.group==='Shortcuts')model.errors=tracedErrors(model);model.requestSchema=enrichSchema(model.requestSchema);model.responseSchema=enrichSchema(model.responseSchema);}
 const dir=new URL('../dist/documentation/',import.meta.url);
+const privateDir=new URL('../dist/private-documentation/',import.meta.url);
+mkdirSync(privateDir,{recursive:true});
+writeFileSync(new URL('catalog.json',privateDir),JSON.stringify({version:1,operations:items},null,2)+'\n');
 // This directory contains generated publication artifacts only. Removing old
 // output prevents deleted operations from surviving in stale static exports.
 rmSync(dir,{recursive:true,force:true});mkdirSync(dir,{recursive:true});
 const write=(name,value)=>writeFileSync(new URL(name,dir),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');
-write('catalog.json',{version:1,operations:items});
 const permissionContract=read('../dist/auth/permissions.json'),editor=read('../dist/editor/registered-schema.json');
 const enabled=filterDocumentation(items,Object.fromEntries(Object.keys(permissionContract.categories).map(k=>[k,'read_write'])));
-const publication=publishDocumentation(enabled,permissionContract,editor);
+const publication=publishDocumentation(enabled,permissionContract,editor,{strictLinks:true});
 for(const recipe of contentRecipes){
- if(!recipe.nodes.every(name=>editor.nodes[name])||!recipe.marks.every(name=>editor.marks[name]))continue;
  try{validateContent(recipe.example,false);}catch{publication.coverage.issues.push({path:'guides/editor#'+recipe.id,issue:'Practical content example is not accepted by the existing content validator'});}
 }
+for(const op of enabled){
+ const activity=activityFor(op),original=authoredActivity(op.operationId),validator=handlers[op.operationId]?.schema;
+ for(const lesson of [original.first,...original.options])if(validator&&lesson.body!==undefined&&!validator.safeParse(lesson.body).success)publication.coverage.issues.push({operation:op.operationId,issue:'Authored request not accepted: '+lesson.title});
+ for(const field of original.queries)if(!op.queryParameters?.includes(field.name))publication.coverage.issues.push({operation:op.operationId,issue:'Authored query is not supported: '+field.name});
+ for(const field of [...activity.inputs,...activity.queries])if(!field.description||/Your value|schema|discriminator|serialized|persistence/.test(field.description))publication.coverage.issues.push({operation:op.operationId,issue:'Review this field\'s practical explanation: '+field.name});
+}
 publication.coverage.complete=publication.coverage.issues.length===0;
-const actions=existsSync(new URL('../dist/automation/registry.json',import.meta.url))?read('../dist/automation/registry.json').actions.filter(a=>a.environments.includes('backend')&&a.availability!=='unavailable'):[];
+const publicItems=enabled.map(publicOperation);
+write('catalog.json',{version:3,operations:publicItems});
 write('openapi.json',renderOpenAPI(enabled));
 mkdirSync(new URL('website/docs/',dir),{recursive:true});
 write('website/docs/reference.css',documentationCSS);write('website/docs/site.js',documentationJS);write('website/docs/search-index.json',publication.search);
@@ -85,38 +95,43 @@ writeFileSync(new URL('website/docs/brand.png',dir),readFileSync(new URL('../dis
 for(const page of publication.pages){
  const path='website/docs/'+(page.path?page.path+'/':'');mkdirSync(new URL(path,dir),{recursive:true});
  const html=renderWebsite(publication,page,enabled,{base:'/docs',apiBase:'https://YOUR_API_HOST/connections/CONNECTION_ID'});
- if(/(?:&quot;|\")\$(?:schema|defs|ref)(?:&quot;|\")\s*:/.test(html)||html.includes('Complete JSON Schema')||html.includes('Explore the schemas'))publication.coverage.issues.push({path:page.path,issue:'Machine definitions must not be rendered into the human website'});
- if((html.match(/<td\b/g)??[]).length!==(html.match(/class="cell-label"/g)??[]).length)publication.coverage.issues.push({path:page.path,issue:'A property cell is missing its responsive field label'});
+ for(const issue of publicationIssues(html,page.path))publication.coverage.issues.push({path:page.path,issue});
  write(path+'index.html',html);
 }
 publication.coverage.complete=publication.coverage.issues.length===0;
-write('coverage.json',publication.coverage);
-write('coverage.md','# Documentation coverage\n\n'+JSON.stringify(publication.coverage,null,2)+'\n');
-write('site.json',publication);
-write('openapi.draft.json',renderOpenAPI(items,true));
+writeFileSync(new URL('site.json',privateDir),JSON.stringify(publication,null,2)+'\n');
+writeFileSync(new URL('quality.json',privateDir),JSON.stringify(publication.coverage,null,2)+'\n');
+write('site.json',{version:3,pages:publication.pages.filter(p=>!p.aliasOf),search:publication.search});
 write('postman.collection.json',renderPostman(enabled));
-write('postman.draft.json',renderPostman(items,true));
-write('review.json',{status:'review_only',operations:items.length,enabled:items.filter(x=>x.enabled).length,unresolved});
+writeFileSync(new URL('review.json',privateDir),JSON.stringify({operations:items.length,unresolved},null,2)+'\n');
 const groups=new Map();
 for(const op of enabled){const arr=groups.get(op.group)??[];arr.push(op);groups.set(op.group,arr);}
 mkdirSync(new URL('resources/',dir),{recursive:true});mkdirSync(new URL('ai/',dir),{recursive:true});
-const index=['# Penned API',agentInstructions,'## Resource references'];
+const index=['# Penned API activities',agentInstructions,'## Guides and activities',...publication.pages.filter(p=>!p.aliasOf).map(p=>'- ['+p.title+'](/docs/'+p.path+') — '+p.summary)];
 for(const [group,ops] of groups){
  const slug=group.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const md=publicationMarkdown({...publication,pages:publication.pages.filter(p=>p.group===group)});
- const examples=ops.map(op=>({operationId:op.operationId,examples:renderExamples(op)}));
- write('resources/'+slug+'.md',md+'\n## Examples\n\n'+examples.map(x=>'### '+x.operationId+'\n'+Object.entries(x.examples).map(([name,source])=>'#### '+name+'\n\n'+source).join('\n\n')).join('\n\n'));
- write('ai/'+slug+'.json',{status:'enabled_contract',instructions:agentInstructions,operations:ops,documentation:publication.pages.filter(p=>p.group===group)});
- index.push('- ['+group+'](resources/'+slug+'.md)');
+ write('resources/'+slug+'.md',md);
+ write('ai/'+slug+'.json',{version:3,instructions:agentInstructions,operations:ops.map(publicOperation),documentation:publication.pages.filter(p=>p.group===group&&!p.aliasOf)});
 }
 write('llms.txt',index.join('\n')+'\n');
 write('reference.md',publicationMarkdown(publication));
-write('llms-full.txt',agentInstructions+'\n\n'+publicationMarkdown(publication)+'\n\n'+machineReferenceMarkdown(enabled,editor)+'\n\n'+enabled.map(op=>'## '+op.summary+' examples\n'+Object.entries(renderExamples(op)).map(([name,source])=>'### '+name+'\n```\n'+source+'\n```').join('\n\n')).join('\n\n'));
+write('llms-full.txt',agentInstructions+'\n\n'+publicationMarkdown(publication));
 write('AGENT_INSTRUCTIONS.md',agentInstructions);
-write('agent-contract.json',{version:2,instructions:agentInstructions,baseURL:'https://YOUR_API_HOST/connections/CONNECTION_ID',operations:enabled.map(op=>({...op,examples:renderExamples(op)})),actions,documentation:publication.pages,editor,openapi:renderOpenAPI(enabled)});
+write('agent-contract.json',{version:3,instructions:agentInstructions,baseURL:'https://api.penned.im/connections/CONNECTION_ID',operations:publicItems,documentation:publication.pages.filter(p=>!p.aliasOf),contentExamples:publicContentGuide(),openapi:renderOpenAPI(enabled)});
 mkdirSync(new URL('guides/',dir),{recursive:true});
 for(const page of publication.pages.filter(p=>['Learn','Guides','Resources','Tutorials','Workflows'].includes(p.category))){const path='guides/'+page.path;mkdirSync(new URL(path,dir),{recursive:true});write(path+'/index.md',publicationMarkdown({...publication,pages:[page]}));}
-write('editor-schema.json',read('../dist/editor/registered-schema.json'));
+// Preserve the legacy download filename/address, not its formerly private data.
+write('editor-schema.json',publicContentGuide());
+mkdirSync(new URL('examples/',dir),{recursive:true});
+const createPage=publication.pages.find(p=>p.operationId==='post_v1_documents');
+write('examples/create-document.md',pageMarkdown(createPage));
+const reportTemplate=new URL('../docs/human-first-documentation.md',import.meta.url);
+writeFileSync(new URL('../docs/human-first-implementation-report.md',import.meta.url),readFileSync(reportTemplate,'utf8').replace('<!-- GENERATED_CREATE_DOCUMENT_ARTICLE -->',pageMarkdown(createPage)));
+const audit=(path)=>{for(const entry of readdirSync(path,{withFileTypes:true})){const child=new URL(entry.name+(entry.isDirectory()?'/':''),path);if(entry.isDirectory())audit(child);else if(/\.(json|md|txt|html|js|css)$/.test(entry.name)){const raw=readFileSync(child,'utf8');for(const issue of publicationIssues(entry.name.endsWith('.json')?JSON.parse(raw):raw,String(child)))publication.coverage.issues.push({issue});}}};
+audit(dir);publication.coverage.complete=publication.coverage.issues.length===0;
+writeFileSync(new URL('quality.json',privateDir),JSON.stringify(publication.coverage,null,2)+'\n');
+writeFileSync(new URL('site.json',privateDir),JSON.stringify(publication,null,2)+'\n');
 console.log('Exported '+contracts.length+' endpoint contracts; '+items.length+' external reference entries; '+unresolved.length+' documentation review gaps');
-console.log('Published '+publication.coverage.operations+' enabled operations, '+publication.coverage.pages+' pages; '+publication.coverage.issues.length+' coverage issues. See dist/documentation/coverage.json.');
+console.log('Authored activity and publication-boundary checks: '+publication.coverage.issues.length+' findings. Review dist/private-documentation/quality.json and the actual generated text; checks do not prove editorial quality.');
 if(!publication.coverage.complete)process.exitCode=1;
