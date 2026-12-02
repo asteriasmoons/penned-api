@@ -18,7 +18,7 @@ const safeRead=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}
 const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
 const theme=safeRead('penned-docs-theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 document.documentElement.dataset.theme=theme;
-document.querySelector('[data-theme]').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;save('penned-docs-theme',next);});
+document.querySelector('button[data-theme-toggle]').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;save('penned-docs-theme',next);});
 const menu=document.querySelector('[data-menu]');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));});
 document.addEventListener('click',e=>{if(document.body.classList.contains('nav-open')&&!e.target.closest('.sidebar,[data-menu]')){document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');}});
 let timer;function notify(message){const toast=document.querySelector('.toast');toast.textContent=message;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2200);}

@@ -200,6 +200,8 @@ Use structured guide sections or a recipe with prerequisites, actual operation I
 
 Change the shared renderer/assets rather than generated HTML. Navigation, code examples, method badges, tables, schema inspection, errors and downloads use the same components. Use Lucide icons and existing Penned branding. Language/theme preferences are the only values persisted by the website in local storage; credentials are not stored there.
 
+The root element's `data-theme` stores the active palette. The theme button uses a separate `data-theme-toggle` marker, and its click listener targets `button[data-theme-toggle]` explicitly. Never attach the toggle through a bare `[data-theme]` selector after initializing the root palette: that selects `<html>` and makes bubbled page clicks toggle the entire site's theme. Ordinary content, navigation, search and code-copy clicks must not change the selected palette.
+
 ### Integrate dedicated Apple Shortcuts documentation
 
 The website context exposes an independent `shortcutsURL` navigation slot. A dedicated generator can supply its own address there without adding Apple Shortcuts instructions to this site's page graph or AI bundle. The existing Penned Shortcut HTTP operations are a different implemented API surface and remain documented here.
