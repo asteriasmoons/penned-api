@@ -1,21 +1,21 @@
 import type {DocOperation,Schema} from './documentation-policy.js';
 // Samples are illustrative and checked against the real handler validator by the
 // export script. They are not asserted to refer to real resources or live credentials.
-export function sampleSchema(s:Schema,root:Schema=s,key='',depth=0):any{
+export function sampleSchema(s:Schema,root:Schema=s,key='',depth=0,includeOptional=false):any{
  if(depth>16)return undefined;
- if(s.$ref){const parts=String(s.$ref).split('/').slice(1);let target:any=root;for(const p of parts)target=target?.[p.replace(/~1/g,'/').replace(/~0/g,'~')];return target?sampleSchema(target,root,key,depth+1):undefined;}
+ if(s.$ref){const parts=String(s.$ref).split('/').slice(1);let target:any=root;for(const p of parts)target=target?.[p.replace(/~1/g,'/').replace(/~0/g,'~')];return target?sampleSchema(target,root,key,depth+1,includeOptional):undefined;}
  if(Object.hasOwn(s,'const'))return s.const;
  if(s.default!==undefined)return s.default;
  if(s.enum?.length)return s.enum[0];
  const variants=s.anyOf??s.oneOf;
- if(variants){const preferred=variants.find((x:Schema)=>x.properties?.mode?.const==='signed')??variants.find((x:Schema)=>x.type!=='null')??variants[0];return sampleSchema(preferred,root,key,depth+1);}
+ if(variants){const preferred=variants.find((x:Schema)=>x.properties?.mode?.const==='signed')??variants.find((x:Schema)=>x.type!=='null')??variants[0];return sampleSchema(preferred,root,key,depth+1,includeOptional);}
  if(s.type==='object'||s.properties){
   if(key==='node'||key==='tipTapJSON')return key==='node'?{type:'paragraph',content:[{type:'text',text:'Example'}]}:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Example'}]}]};
   const out:Record<string,unknown>={};
-  for(const name of s.required??[]){const property=s.properties?.[name];if(property)out[name]=sampleSchema(property,root,name,depth+1);}
+  for(const name of includeOptional?Object.keys(s.properties??{}):s.required??[]){const property=s.properties?.[name];if(property)out[name]=sampleSchema(property,root,name,depth+1,includeOptional);}
   return out;
  }
- if(s.type==='array')return Array.from({length:Math.max(1,s.minItems??0)},()=>sampleSchema(s.items??{},root,key,depth+1));
+ if(s.type==='array')return Array.from({length:Math.max(1,s.minItems??0)},()=>sampleSchema(s.items??{},root,key,depth+1,includeOptional));
  if(s.type==='integer'||s.type==='number')return Math.max(s.minimum??0,key==='bytes'?1:0);
  if(s.type==='boolean')return false;
  if(s.type==='null')return null;
@@ -27,7 +27,8 @@ export function sampleSchema(s:Schema,root:Schema=s,key='',depth=0):any{
  if(/id$/i.test(key))return 'REPLACE_WITH_'+key.toUpperCase();
  if(key==='filename')return 'example.txt';
  if(key==='categories')return 'documents';
- if(s.type==='string')return 'Example'.padEnd(s.minLength??1,'x');
+ if(key==='timeZoneID')return 'America/Chicago';
+ if(s.type==='string')return (['title','name','viewName'].includes(key)?'Project notes':'Example').padEnd(s.minLength??1,'x');
  return {};
 }
 export function examplePath(d:DocOperation){
@@ -37,7 +38,7 @@ export function examplePath(d:DocOperation){
  return path;
 }
 export function renderExamples(d:DocOperation):Record<string,string>{
- const path=examplePath(d),mutation=!['GET','HEAD'].includes(d.method),body=d.exampleValidated&&mutation?JSON.stringify(d.requestExample):undefined;
+ const path=examplePath(d),mutation=!['GET','HEAD'].includes(d.method),body=d.exampleValidated&&mutation?JSON.stringify(d.requestExamples?.find(e=>e.title!=='Minimal request')?.body??d.requestExample):undefined;
  if(mutation&&body===undefined)return {};
  const idem=d.idempotencyKey==='required'||d.transport==='multipart',jsonBody=body!==undefined;
  const lines=[
@@ -51,6 +52,17 @@ export function renderExamples(d:DocOperation):Record<string,string>{
  const ts=js.replace('const base = process.env.PENNED_API_BASE;','const base: string = process.env.PENNED_API_BASE!;').replace('const key = process.env.PENNED_API_KEY;','const key: string = process.env.PENNED_API_KEY!;').replace('const idempotencyKey = process.env.PENNED_IDEMPOTENCY_KEY;','const idempotencyKey: string = process.env.PENNED_IDEMPOTENCY_KEY!;');
  const py='import os, json, urllib.request\nbase = os.environ["PENNED_API_BASE"]\nheaders = {"Authorization": "Bearer " + os.environ["PENNED_API_KEY"]'+(idem?', "Idempotency-Key": os.environ["PENNED_IDEMPOTENCY_KEY"]':'')+(jsonBody?', "Content-Type": "application/json"':'')+'}\nrequest = urllib.request.Request(base + '+JSON.stringify(path)+', headers=headers, method='+JSON.stringify(d.method)+(jsonBody?', data='+JSON.stringify(body)+'.encode("utf-8")':'')+')\nwith urllib.request.urlopen(request) as response:\n    '+(d.transport==='binary'?'result = response.read()':'result = json.load(response)');
  const swift='import Foundation\n// baseURL and key are obtained from secure configuration.\nvar request = URLRequest(url: URL(string: baseURL.absoluteString + '+JSON.stringify(path)+')!)\nrequest.httpMethod = '+JSON.stringify(d.method)+'\nrequest.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")'+(idem?'\nrequest.setValue(idempotencyKey, forHTTPHeaderField: "Idempotency-Key")':'')+(jsonBody?'\nrequest.setValue("application/json", forHTTPHeaderField: "Content-Type")\nrequest.httpBody = Data('+JSON.stringify(body)+'.utf8)':'')+'\nlet (data, response) = try await URLSession.shared.data(for: request)\nguard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }';
- const shortcuts='1. URL: API Base URL + '+path+'\n2. Get Contents of URL — Method: '+d.method+'\n3. Headers: Authorization = Bearer [securely supplied key]'+(idem?'; Idempotency-Key = [stable request ID]':'')+(jsonBody?'; Content-Type = application/json\n4. Request Body: JSON\n'+JSON.stringify(d.requestExample,null,2):'')+'\n5. '+(d.transport==='binary'?'Handle the returned file bytes.':'Get Dictionary from Input and inspect data or error.');
- return {'cURL':lines.join(' \\\n'),'Swift':swift,'Python':py,'JavaScript':js,'TypeScript':ts,'Apple Shortcuts':shortcuts};
+ const raw=d.method+' '+path+' HTTP/1.1\nHost: YOUR_API_HOST\nAuthorization: Bearer YOUR_API_KEY'+(idem?'\nIdempotency-Key: YOUR_REQUEST_ID':'')+(jsonBody?'\nContent-Type: application/json\n\n'+JSON.stringify(JSON.parse(body!),null,2):'')+'\n';
+ const shell='#!/bin/sh\nset -eu\n: "${PENNED_API_BASE:?Set the complete connection base URL}"\n: "${PENNED_API_KEY:?Supply the API key securely}"\n'+(idem?': "${PENNED_IDEMPOTENCY_KEY:?Supply a stable request ID for this intention}"\n':'')+lines.join(' \\\n')+'\n';
+ const examples:Record<string,string>={'cURL':lines.join(' \\\n'),'Raw HTTP':raw,'Swift':swift,'JavaScript':js,'TypeScript':ts,'Python':py,'Shell':shell};
+ if(d.connectionScoped===false)for(const key of Object.keys(examples))examples[key]=examples[key].replaceAll('PENNED_API_BASE','PENNED_API_ORIGIN');
+ else examples['Raw HTTP']=examples['Raw HTTP'].replace(d.method+' '+path,d.method+' /connections/CONNECTION_ID'+path);
+ if(d.revisionHeader){
+  for(const key of ['cURL','Shell'])examples[key]=examples[key].replace('  -H "Authorization: Bearer $PENNED_API_KEY"','  -H "Authorization: Bearer $PENNED_API_KEY" \\\n  -H "If-Match: $PENNED_REVISION"');
+  examples['Raw HTTP']=examples['Raw HTTP'].replace('Authorization: Bearer YOUR_API_KEY','Authorization: Bearer YOUR_API_KEY\nIf-Match: CURRENT_SHORTCUT_REVISION');
+  for(const key of ['JavaScript','TypeScript'])examples[key]=examples[key].replace('"Authorization": "Bearer " + key','"Authorization": "Bearer " + key, "If-Match": process.env.PENNED_REVISION'+(key==='TypeScript'?'!':''));
+  examples.Python=examples.Python.replace('headers = {','headers = {"If-Match": os.environ["PENNED_REVISION"], ');
+  examples.Swift=examples.Swift.replace('let (data, response)','// revision is the current saved shortcut revision.\nrequest.setValue(revision, forHTTPHeaderField: "If-Match")\nlet (data, response)');
+ }
+ return examples;
 }

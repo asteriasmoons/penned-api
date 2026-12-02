@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc && cp src/auth/*.json dist/auth/ && cp src/editor/*.json dist/editor/ && cp src/api/*.json dist/api/ && cp src/api/playground.js dist/api/ && cp src/automation/*.json dist/automation/ && cp src/migration-schema.json dist/ && node scripts/export-contracts.mjs",
+    "build": "tsc && cp src/auth/*.json dist/auth/ && cp src/editor/*.json dist/editor/ && cp src/api/*.json dist/api/ && cp src/api/playground.js dist/api/ && cp src/automation/*.json dist/automation/ && cp src/migration-schema.json dist/ && cp src/api/documentation-brand.png dist/api/ && node scripts/export-contracts.mjs",
     "start": "node dist/server.js",
     "start:worker": "node dist/api/worker.js",
     "start:attachment-cleanup": "node dist/attachment-worker.js",
@@ -18,7 +18,9 @@
     "deploy:check": "node scripts/release-check.mjs --environment",
     "deploy:check:artifacts": "node scripts/release-check.mjs",
     "db:migrate": "node scripts/migrate.mjs --environment",
-    "db:check": "node scripts/migrate.mjs --environment --check"
+    "db:check": "node scripts/migrate.mjs --environment --check",
+    "docs:generate": "npm run build",
+    "docs:preview": "node scripts/preview-documentation.mjs"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.0.0",
@@ -31,12 +33,13 @@
     "file-type": "^21.0.0",
     "ipaddr.js": "^2.2.0",
     "jose": "6.2.18",
+    "lucide-static": "1.86.0",
+    "marked": "16.4.2",
     "pg": "^8.13.0",
     "prosemirror-model": "^1.25.0",
+    "re2js": "2.10.0",
     "sharp": "0.35.5",
-    "zod": "^4.0.0",
-    "marked": "16.4.2",
-    "re2js": "2.10.0"
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",

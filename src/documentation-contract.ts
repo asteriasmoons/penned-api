@@ -13,13 +13,17 @@ const template=object({id:text,title:text,templateDescription:nullable(text),ico
 const style=object({id:text,title:text,isBuiltIn:bool});
 const block=object({id:text,type:text,parentBlockId:nullable(text),index:integer,path:array(integer),documentID:text,node:json});
 const snapshot=object({id:text,documentID:text,createdAt:date,revision,reason:text,isAutomatic:bool});
-const task=object({id:text,documentID:text,blockID:text,metadataJSON:json,checked:bool,scheduledAt:nullable(number),recurring:bool});
+const repeatRule=object({frequency:{enum:['daily','weekdays','weekly','monthly','yearly']},interval:{type:'integer',minimum:1,maximum:365},weekdays:array({type:'integer',minimum:1,maximum:7}),hour:{type:'integer',minimum:0,maximum:23},minute:{type:'integer',minimum:0,maximum:59},timeZoneID:text,anchor:number,anchorDay:nullable({type:'integer',minimum:1,maximum:31}),anchorMonth:nullable({type:'integer',minimum:1,maximum:12})},['frequency','interval','weekdays','hour','minute','timeZoneID','anchor']);
+const occurrence=object({id:text,scheduledAt:nullable(number),completedAt:number,outcome:text,taskText:text,timeZoneID:text},['id','completedAt']);
+const taskMetadata=object({id:text,occurrenceID:text,scheduledAt:nullable(number),reminderEnabled:bool,recurrence:nullable(repeatRule),history:array(occurrence)},['id','occurrenceID','reminderEnabled','history']);
+const task=object({id:text,documentID:text,blockID:text,metadataJSON:taskMetadata,checked:bool,scheduledAt:nullable(number),recurring:bool});
 const collection=object({id:text,documentID:text,name:text,activeViewID:text,createdAt:date,revision});
 const field=object({id:text,collectionID:text,name:text,kind:text,configurationJSON:json,position:revision,icon:text,revision});
 const view=object({id:text,collectionID:text,name:text,kind:text,configurationJSON:json,position:revision,revision});
 const value=object({documentID:text,fieldID:text,valueJSON:json});
 const entry=object({documentID:text,collectionID:text,position:revision,title:text,revision,values:array(value)});
-const attachment=object({id:text,documentID:text,originalFileName:text,mimeType:nullable(text),uti:nullable(text),fileSize:integer,createdAt:date,revision:text,previewStatus:text,deletedAt:date,file:json});
+const attachmentFile=object({attachmentID:text,relativePath:text,name:text,mimeType:nullable(text),kind:text,size:integer,typeLabel:text,width:number,height:number,previewPath:text});
+const attachment=object({id:text,documentID:text,originalFileName:text,mimeType:nullable(text),uti:nullable(text),fileSize:integer,createdAt:date,revision:text,previewStatus:text,deletedAt:date,file:attachmentFile});
 const webhook=object({id:text,destination:text,categories:array(text),enabled:bool,revision:text,createdAt:date,updatedAt:date});
 const delivery=object({id:text,subscriptionID:text,resource:text,category:text,event:text,status:text,attempts:integer,lastError:nullable(text),nextAttemptAt:nullable(date),deliveredAt:nullable(date),createdAt:date});
 const search=object({type:text,id:text,documentID:text,blockID:text,title:text,snippet:text});
@@ -38,12 +42,12 @@ const maps:Record<string,Schema>={
  get_v1_documents_id_revisions:snapshot,get_v1_documents_id_revisions_revisionId:object({...snapshot.properties,tipTapJSON:json}),
  get_v1_folders:folder,get_v1_folders_id:folder,get_v1_folders_id_children:object({folders:array(folder),documents:array(object({id:text,title:text,subtitle:nullable(text),revision}))}),
  get_v1_daily_notes:object({id:text,title:text,dailyNoteDate:text,revision,createdAt:date,updatedAt:date}),get_v1_daily_notes_date:docContent,get_v1_daily_notes_settings:object({spaceID:text,templateID:nullable(text),revision}),
- get_v1_tasks:task,get_v1_tasks_id:object({...task.properties,spaceID:text,revision}),get_v1_tasks_id_source:object({taskID:text,documentID:text,blockID:text,parentDocumentID:nullable(text),rootDocumentID:text}),get_v1_tasks_id_occurrences:object({taskID:text,current:object({id:text,scheduledAt:nullable(number),checked:bool}),history:array(json)}),
+ get_v1_tasks:task,get_v1_tasks_id:object({...task.properties,spaceID:text,revision}),get_v1_tasks_id_source:object({taskID:text,documentID:text,blockID:text,parentDocumentID:nullable(text),rootDocumentID:text}),get_v1_tasks_id_occurrences:object({taskID:text,current:object({id:text,scheduledAt:nullable(number),checked:bool}),history:array(occurrence)}),
  get_v1_templates:template,get_v1_templates_id:template,get_v1_templates_categories:fields(['name']),get_v1_templates_id_tree:doc,get_v1_templates_id_blocks:block,
  get_v1_styles:style,get_v1_collections:collection,get_v1_collections_id:object({...collection.properties,fields:array(field),views:array(view),entries:array(entry),values:array(value)}),
  get_v1_attachments:attachment,get_v1_attachments_id:attachment,get_v1_documents_id_attachments:attachment,
  get_v1_webhooks:webhook,get_v1_webhooks_id:webhook,get_v1_webhooks_id_deliveries:delivery,
- get_v1_tags:fields(['id','name','normalizedName']),get_v1_tags_name_matches:object({...fields(['id','name','normalizedName','documentID','blockID','occurrenceID']).properties,runsJSON:json}),
+ get_v1_tags:fields(['id','name','normalizedName']),get_v1_tags_name_matches:object({...fields(['id','name','normalizedName','documentID','blockID','occurrenceID']).properties,runsJSON:array(object({text,tagName:text},['text']))}),
  get_v1_documents_id_links:link,get_v1_documents_id_backlinks:link,get_v1_operations_id:receipt
 };
 export function responseContract(d:DocOperation,definition:any){

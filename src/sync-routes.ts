@@ -66,12 +66,12 @@ export async function registerSyncRoutes(app:FastifyInstance,services:Downstream
  });
  // Notifications are hints only. The client must pull the durable ledger and acknowledge its transaction groups.
  // One LISTEN connection per server process; periodic reauthentication closes revoked/expired sessions.
- const clients=new Map<any,{authorization:string|undefined;libraryID:string;busy:boolean}>();
+ const clients=new Map<any,{authorization:string|undefined;libraryID:string;busy:boolean;pendingHint:boolean}>();
  let listener:PoolClient|undefined,closed=false,connecting=false,reconnect:ReturnType<typeof setTimeout>|undefined;
- const notify=async(socket:any,client:{authorization:string|undefined;libraryID:string;busy:boolean},hint:boolean)=>{
-  if(client.busy||socket.readyState!==1)return;client.busy=true;
+ const notify=async(socket:any,client:{authorization:string|undefined;libraryID:string;busy:boolean;pendingHint:boolean},hint:boolean)=>{
+  if(socket.readyState!==1)return;if(client.busy){client.pendingHint ||= hint;return;}client.busy=true;
   try{const s=await transaction(db=>requireAccount(db,client.authorization));if(s.libraryID!==client.libraryID){socket.close(1008);return;}if(hint)socket.send(JSON.stringify({type:'changes_available'}));}
-  catch{socket.close(1008);}finally{client.busy=false;}
+  catch{socket.close(1008);}finally{client.busy=false;if(client.pendingHint){client.pendingHint=false;void notify(socket,client,true);}}
  };
  const hintAll=()=>{for(const [socket,c] of clients)void notify(socket,c,true);};
  const scheduleReconnect=()=>{if(!closed&&!reconnect)reconnect=setTimeout(()=>{reconnect=undefined;void connectListener();},2000);};
@@ -96,7 +96,7 @@ export async function registerSyncRoutes(app:FastifyInstance,services:Downstream
   socket.on('close',()=>clients.delete(socket));socket.on('error',()=>clients.delete(socket));
   void transaction(db=>requireAccount(db,req.headers.authorization)).then(s=>{
    if(socket.readyState!==1)return;
-   clients.set(socket,{authorization:req.headers.authorization,libraryID:s.libraryID,busy:false});
+   clients.set(socket,{authorization:req.headers.authorization,libraryID:s.libraryID,busy:false,pendingHint:false});
    socket.send(JSON.stringify({type:'changes_available'}));
   }).catch(()=>socket.close(1008));
  });

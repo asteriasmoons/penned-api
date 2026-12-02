@@ -9,7 +9,7 @@ export function validateFeatureFlags(env:NodeJS.ProcessEnv=process.env){
  for(const name of names)if(env[name]!==undefined&&!['true','false'].includes(env[name]!))throw new Error('Invalid infrastructure flag: '+name);
  if(on(env,'BACKUP_PRUNE_ENABLED')&&!on(env,'BACKUP_ENABLED'))throw new Error('Backup pruning requires backups');
  if(on(env,'CONNECT_PLAYGROUND_ENABLED')&&!on(env,'CONNECT_DOCS_ENABLED'))throw new Error('Playground requires documentation');
- if(['CONNECT_DOCS_ENABLED','ASYNC_API_WORKER_ENABLED','WEBHOOK_WORKER_ENABLED'].some(k=>on(env,k))&&!on(env,'CONNECT_ENABLED'))throw new Error('Connect feature gate closed');
+ if(['CONNECT_PLAYGROUND_ENABLED','ASYNC_API_WORKER_ENABLED','WEBHOOK_WORKER_ENABLED'].some(k=>on(env,k))&&!on(env,'CONNECT_ENABLED'))throw new Error('Connect execution feature gate closed');
  if(on(env,'NATIVE_SYNC_ENABLED')&&!on(env,'ACCOUNT_ENABLED'))throw new Error('Native sync requires accounts');
  if(on(env,'NATIVE_MIGRATION_ENABLED')&&!on(env,'NATIVE_SYNC_ENABLED'))throw new Error('Migration requires native sync');
  if(on(env,'SYNC_WORKER_ENABLED')&&!on(env,'NATIVE_SYNC_ENABLED'))throw new Error('Sync worker requires native sync');

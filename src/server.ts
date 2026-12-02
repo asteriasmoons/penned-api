@@ -32,7 +32,8 @@ const services={...(bucket?attachmentServices(bucket):{}),readChanges:externalCh
 registerAutomation(app,services);
 await registerSyncRoutes(app,services);
 registerMigrationRoutes(app,bucket);
-if(process.env.CONNECT_ENABLED==='true'){registerRoutes(app,services);registerRoutes(app,services,undefined,true);registerDocumentationRoutes(app,services);}
+if(process.env.CONNECT_ENABLED==='true'){registerRoutes(app,services);registerRoutes(app,services,undefined,true);}
+registerDocumentationRoutes(app,services);
 app.get('/health',async()=>({status:'ok'}));
 app.get('/ready',async(_request,reply)=>{return await readiness()?{status:'ready'}:reply.code(503).send({status:'unavailable'});});
 app.setNotFoundHandler((request,reply)=>reply.code(404).send({error:{code:'route_not_found',message:'Route not found',requestId:request.id}}));

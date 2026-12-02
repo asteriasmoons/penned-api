@@ -30,6 +30,10 @@ The SQL in database/schema.review.sql is rollback-only and exists for disposable
 
 Deployment commands are intentionally gated. Review docs/DEPLOYMENT.md before connecting any real services. Never commit production environment files, credentials, private data, backup files or decrypted recovery exports. Do not switch the native application or CloudKit during infrastructure setup.
 
+## Documentation Publishing
+
+See [Documentation Publishing](docs/documentation-publishing.md) for permanent public and connection-context routes, the secure access/execution separation, canonical Builder sources, all generated artifacts, regeneration commands and coverage requirements. `npm run docs:generate` uses the existing backend build to generate the documentation; it does not run tests or native builds. `npm run docs:preview` serves a local public-only preview without database or execution access. Permanent changes belong in `penned-api-builder`, then use its documentation-only refresh command. Production deployment remains subject to the existing release approval process.
+
 ## Verification limitations
 
 The base source passed Stage 12's isolated generation, backend build, 53 backend tests and 9 engine tests. Standalone compilation and all 65 backend tests passed in an isolated copy under Node 22.23.5, including retention, release integrity, initial migration, bootstrap gating and actual image preview tests. npm audit reported zero vulnerabilities. Review CI passed and the unapproved release gate rejected deployment as intended. The 71-table initial migration passed a rollback-only rehearsal on the actual PostgreSQL 18.7 server; after rollback, the public schema contained zero tables. The bootstrap release profile permits infrastructure readiness only and still requires explicit hash-bound approval. The worker Dockerfile pins PostgreSQL client major 18, with version assertions during build. Its Railway image build, actual bucket integration, provider authentication, backup restoration, native sync and security tests remain required before Native Cloud activation.
