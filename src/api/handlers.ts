@@ -19,11 +19,12 @@ import {requireService,type DownstreamServices,type UploadInput} from './downstr
 import {attachmentRow,publicAttachment,listAttachments} from '../attachment-service.js';
 import {attachmentRevision} from '../attachment-policy.js';
 import * as W from '../webhook-service.js';
+import {installContentTranslation} from './content-translation.js';
 import {id,rev,title,obj,node,noBody,revision,nullableID,config,edit,parse,withRevision,checkRevision,listResult,selected,safetyLimit} from './behavior.js';
 type Scope=Awaited<ReturnType<typeof authorize>>;
 export type Context={db:PoolClient;s:Scope;p:Record<string,string>;q:Record<string,string>;b:any;mutation?:boolean;services?:DownstreamServices;upload?:UploadInput};
 type Handler=(c:Context)=>Promise<any>;
-type Definition={schema:z.ZodType;run:Handler;list?:string[];queries?:string[];readback?:Handler;requiredKey?:boolean;async?:boolean;dependency?:string;transport?:'multipart'|'binary'};
+export type Definition={schema:z.ZodType;run:Handler;list?:string[];queries?:string[];readback?:Handler;requiredKey?:boolean;requiresKey?:(body:any)=>boolean;async?:boolean;dependency?:string;transport?:'multipart'|'binary'};
 const body=(shape:Record<string,z.ZodType>)=>z.object(shape).strict();
 const string=title;
 const optionalID=nullableID.optional();
@@ -250,3 +251,4 @@ export const handlers:Record<string,Definition>={
   const result:any[]=[];for(const r of rows)walk(r.tipTapJSON,n=>{if(n.type==='pageReference'&&n.attrs?.documentID===c.p.id)result.push({documentID:c.p.id,sourceDocumentID:r.id,blockID:n.attrs.id,title:r.title});});return result;
  },{list:['sourceDocumentID','blockID','title']})
 };
+installContentTranslation(handlers);

@@ -1,6 +1,7 @@
 import type {FastifyInstance,FastifyRequest,FastifyReply} from 'fastify';
 import type {PoolClient} from 'pg';
 import {randomUUID} from 'node:crypto';
+import {runPublicContentOperation,publicResponseView,assertPublicContentMutation} from '../public-content-boundaries.js';
 import {authorize,authorizeJobKey,operationPolicy,AccessError} from '../auth/authorization.js';
 import {transaction} from '../database.js';
 import {admitRequest,finishRequest} from '../connection-usage.js';
@@ -25,7 +26,14 @@ function validQuery(raw:unknown,operation:string,mutation:boolean):Record<string
 function canReadBack(s:Scope,operation:string){return (operationPolicy(operation)?.requirements??[]).every(r=>r.action!=='write'||['read','read_write'].includes(s.permissions[r.category]));}
 function writeResult(result:any){const out:any=acknowledgment(result);if(Array.isArray(result?.blockIDs))out.blockIDs=result.blockIDs.filter((v:any)=>typeof v==='string');if(Array.isArray(result?.results))out.results=result.results.map((r:any)=>({index:r.index,status:r.status,...(r.code?{code:r.code}:{})}));return out;}
 async function execute(c:Context,operation:string,minimal:boolean):Promise<Result>{
+ return runPublicContentOperation(async()=>{
+ const result=await executePublic(c,operation,minimal);
+ return result.binary?result:{...result,body:publicResponseView(result.body)};
+ });
+}
+async function executePublic(c:Context,operation:string,minimal:boolean):Promise<Result>{
  const d=handlers[operation];if(!d)throw new AccessError(503,'operation_unavailable');
+ if(operation==='post_v1_documents'&&c.b.tipTapJSON)assertPublicContentMutation(null,c.b.tipTapJSON);
  const result=await d.run(c);
  if(d.transport==='binary'&&result?.stream)return {status:200,body:null,binary:result};
  if(d.transport==='binary')return {status:200,body:{data:result}};
@@ -50,7 +58,8 @@ async function execute(c:Context,operation:string,minimal:boolean):Promise<Resul
    else if(row?.revision!=null)data.revision=String(row.revision);
   }catch(error){if(!(error instanceof AccessError)||![403,404].includes(error.status))throw error;}
  }
- return {status:routeByID.get(operation)?.method==='POST'&&(/_duplicate$|_save_copy$|_instantiate$/.test(operation)||!c.p.id&&!c.p.blockId)?201:200,body:{data,...(extra?{operation:extra}:{})}};
+ const created=Object.fromEntries(['pageBlockID','parentDocumentID','parentRevision','blockIDs','createdBlocks'].filter(key=>result?.[key]!==undefined).map(key=>[key,result[key]]));
+ return {status:routeByID.get(operation)?.method==='POST'&&(/_duplicate$|_save_copy$|_instantiate$/.test(operation)||!c.p.id&&!c.p.blockId)?201:200,body:{data,...(extra||Object.keys(created).length?{operation:{...extra,...created}}:{})}};
 }
 async function receipt(db:PoolClient,s:Scope,id:string):Promise<Result>{
  const r=(await db.query('SELECT * FROM api_operations WHERE id=$1 AND key_id=$2 AND connection_id=$3 AND space_id=$4',[id,s.keyId,s.connectionId,s.spaceID])).rows[0];
@@ -63,6 +72,14 @@ async function enqueue(c:Context,operation:string,minimal:boolean):Promise<Resul
  const operationID=randomUUID();
  await c.db.query('INSERT INTO api_operations(id,key_id,connection_id,space_id,operation_id,request_json,grant_hash) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)',[operationID,c.s.keyId,c.s.connectionId,c.s.spaceID,operation,JSON.stringify({p:c.p,q:c.q,b:c.b,minimal}),fingerprint(c.s.permissions)]);
  return {status:202,body:{data:{operationID,status:'pending'}}};
+}
+async function executeTracked(c:Context,operation:string,minimal:boolean):Promise<Result>{
+ const operationID=randomUUID();
+ await c.db.query("INSERT INTO api_operations(id,key_id,connection_id,space_id,operation_id,request_json,grant_hash,status) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,'processing')",[operationID,c.s.keyId,c.s.connectionId,c.s.spaceID,operation,JSON.stringify({p:c.p,q:c.q,b:{},minimal,requestHash:fingerprint(c.b)}),fingerprint(c.s.permissions)]);
+ const result=await execute(c,operation,minimal);
+ const body={...result.body,operation:{...result.body?.operation,operationID,status:'completed'}};
+ await c.db.query("UPDATE api_operations SET status='completed',result_json=$2::jsonb,updated_at=now() WHERE id=$1",[operationID,JSON.stringify(body)]);
+ return {...result,body};
 }
 // Only called by the future verified backend worker. Transactions and row locks prevent repeated effects.
 export function hasRegisteredAsyncRoutes(){return routes.some(r=>r.register&&handlers[r.operationId]?.async);}
@@ -102,7 +119,7 @@ export async function dispatchRegisteredOperation(db:PoolClient,operationID:stri
      const p=parameters;for(const value of Object.values(p??{}))parse(id,value);
      const mutation=route.method!=='GET'&&route.method!=='HEAD';
      const q=validQuery(query,route.operationId,mutation);
-     if(receiptRoute){const result=await receipt(db,s,p.id);return {...result,body:{data:selected(result.body.data,q.fields)}};}
+     if(receiptRoute){const result=await receipt(db,s,p.id);return {...result,body:{data:selected(publicResponseView(result.body.data),q.fields)}};}
      let upload:UploadInput|undefined;
      try{
      if(request.isMultipart?.()&&d.transport!=='multipart')throw new AccessError(422,'invalid_upload');
@@ -118,11 +135,16 @@ export async function dispatchRegisteredOperation(db:PoolClient,operationID:stri
      const key=request.headers['idempotency-key'];if(Array.isArray(key))throw new AccessError(422,'invalid_idempotency_key');
      if(!mutation&&key)throw new AccessError(422,'invalid_idempotency_key');
      if(!mutation)return execute(c,route.operationId,false);
-     const result=await idempotent(db,s.keyId,route.operationId,key,{p,q,b,minimal,asynchronous,...(upload?{sha256:upload.sha256,bytes:upload.bytes}:{})},s.permissions,!!d.requiredKey||asynchronous||['signed','complete','url','multipart'].includes(b.mode),()=>asynchronous?enqueue(c,route.operationId,minimal):execute(c,route.operationId,minimal));
+     // Existing resource versions/occurrences/transfer receipts identify retries.
+     // A genuinely new creation remains a new intention, even with identical text.
+     const requestBody={p,q,b,minimal,asynchronous,...(upload?{sha256:upload.sha256,bytes:upload.bytes}:{})};
+     const version=b.revision??b.occurrenceID??b.uploadID;
+     const internalKey=version===undefined?undefined:'auto:'+fingerprint(requestBody);
+     const result=await idempotent(db,s.keyId,route.operationId,key??internalKey,requestBody,s.permissions,false,()=>asynchronous?enqueue(c,route.operationId,minimal):internalKey?execute(c,route.operationId,minimal):executeTracked(c,route.operationId,minimal));
      if(b.mode==='signed'&&result.body?.data?.uploadID){
       return {...result,body:{data:await requireService(services,'signAttachmentUpload')(db,s,result.body.data.uploadID)}};
      }
-     return result;
+     return result.binary?result:{...result,body:publicResponseView(result.body)};
      }finally{if(upload)await upload.dispose();}
 
 }

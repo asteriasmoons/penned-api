@@ -2,6 +2,8 @@ import type {DocOperation,Schema} from './documentation-policy.js';
 import {activities,type Activity,type Input,type RequestLesson} from './documentation-activities.js';
 import {renderExamples} from './documentation-examples.js';
 import {topics,topicFor,activityHelp} from './documentation-lessons.js';
+import {z} from 'zod';
+import {publicBlockSchema} from './public-content.js';
 export {topicFor} from './documentation-lessons.js';
 export function topicsFor(items:DocOperation[]){return topics.flatMap(topic=>{const selected=topic.operations.flatMap(id=>items.find(op=>op.operationId===id)?[items.find(op=>op.operationId===id)!]:[]);return selected.length?[{...topic,items:selected}]:[];});}
 const authored=new Map(activities.map(a=>[a.id,a]));
@@ -15,7 +17,9 @@ function properties(s:any):Set<string>{
  for(const v of s?.anyOf??s?.oneOf??[])for(const name of properties(v))names.add(name);
  return names;
 }
-const inputSchema=(f:Input):Schema=>({type:f.nullable?[f.type,'null']:f.type,description:f.description,...(f.choices?{enum:f.choices}:{}),...(f.example!==undefined?{example:f.example}:{}),...(f.type==='array'?{items:{}}:{})});
+let publishedBlockContract:Schema|undefined;
+const blockContract=()=>publishedBlockContract??(publishedBlockContract={...z.toJSONSchema(publicBlockSchema,{io:'input',cycles:'ref',unrepresentable:'any'}),$id:'urn:penned:public-block:v1'} as Schema);
+const inputSchema=(f:Input):Schema=>f.name==='block'?{...blockContract(),description:f.description}:({type:f.types?[...f.types,...(f.nullable?['null']:[])]:f.nullable?[f.type,'null']:f.type,description:f.description,...(f.choices?{enum:f.choices}:{}),...(f.example!==undefined?{example:f.example}:{}),...(f.type==='array'||f.types?.includes('array')?{items:{}}:{})});
 const commonList:Input[]=[{name:'limit',type:'integer',description:'How many results to request, up to 1000.'},{name:'offset',type:'integer',description:'For the next page, use pagination.nextOffset from the previous response.'},{name:'fields',type:'string',description:'Optional comma-separated names of the result values you need, such as id,title,revision.'},{name:'sort',type:'string',description:'A supported field to sort by. Use a field named in this activity, or id, createdAt or updatedAt.'},{name:'order',type:'string',description:'asc sorts forward; desc sorts in reverse.',choices:['asc','desc']},{name:'createdFrom',type:'string',description:'Only items created at or after this ISO 8601 date/time.'},{name:'createdTo',type:'string',description:'Only items created at or before this ISO 8601 date/time.'},{name:'modifiedFrom',type:'string',description:'Only items last updated at or after this ISO 8601 date/time.'},{name:'modifiedTo',type:'string',description:'Only items last updated at or before this ISO 8601 date/time.'}];
 export type PublicActivity=Activity&{inputs:Input[];queries:Input[];help:string};
 export function activityFor(op:DocOperation):PublicActivity{
@@ -37,7 +41,7 @@ export function executionView(op:DocOperation):DocOperation{
  const required=a.inputs.filter(f=>f.required&&bodies.every(body=>Object.hasOwn(body,f.name))).map(f=>f.name);
  const mutation=!['GET','HEAD'].includes(op.method);
  const sample=a.first;
- return {operationId:op.operationId,method:op.method,path:op.path,group:op.group,summary:a.title,description:a.goal,enabled:op.enabled,availability:op.availability,requirements:op.requirements,extraRequirements:op.extraRequirements,pathParameters:op.pathParameters,queryParameters:a.queries.map(f=>f.name),querySchemas:Object.fromEntries(a.queries.map(f=>[f.name,inputSchema(f)])),requestSchema:mutation?{type:'object',description:a.opaqueRequest??sample.explanation,properties:inputs,required,additionalProperties:!!a.opaqueRequest}:null,requestExample:sample.body,requestExamples:sample.body===undefined?[]:[{title:sample.title,explanation:sample.explanation,body:sample.body}],exampleValidated:sample.body!==undefined,idempotencyKey:op.idempotencyKey,transport:op.transport,connectionScoped:op.connectionScoped,revisionHeader:op.revisionHeader,preferSupported:op.preferSupported,playgroundSupported:op.playgroundSupported,asyncEligible:op.asyncEligible};
+ return {operationId:op.operationId,method:op.method,path:op.path,group:op.group,summary:a.title,description:a.goal,enabled:op.enabled,availability:op.availability,requirements:op.requirements,extraRequirements:op.extraRequirements,pathParameters:op.pathParameters,queryParameters:a.queries.map(f=>f.name),querySchemas:Object.fromEntries(a.queries.map(f=>[f.name,inputSchema(f)])),requestSchema:mutation?{type:'object',description:a.opaqueRequest??sample.explanation,properties:inputs,required,additionalProperties:!!a.opaqueRequest}:null,requestExample:sample.body,requestExamples:sample.body===undefined?[]:[{title:sample.title,explanation:sample.explanation,body:sample.body}],exampleValidated:sample.body!==undefined,idempotencyKey:op.group==='Shortcuts'?op.idempotencyKey:'not_applicable',transport:op.transport,connectionScoped:op.connectionScoped,revisionHeader:op.revisionHeader,preferSupported:op.preferSupported,playgroundSupported:op.playgroundSupported,asyncEligible:op.asyncEligible};
 }
 export function examplesFor(op:DocOperation,lesson?:RequestLesson){
  const a=activityFor(op),l=lesson??a.first;
@@ -54,8 +58,10 @@ export function publicOpenAPI(items:DocOperation[],baseURL?:string){
  const paths:Record<string,any>={};
  for(const op of items.filter(o=>o.enabled)){
   const a=activityFor(op),view=executionView(op);
+  if(view.requestSchema?.properties?.block)view.requestSchema.properties.block={$ref:'#/components/schemas/PennedBlock',description:'One public Penned block Dictionary. Omit IDs for new content.'};
+  if(view.requestSchema?.properties?.content)view.requestSchema.properties.content={description:'Text for text/markdown, or an Array of public Penned block Dictionaries for blocks.',anyOf:[{type:'string'},{type:'array',items:{$ref:'#/components/schemas/PennedBlock'}}]};
   const parameters:any[]=[...(op.pathParameters??[]).map(name=>({name,in:'path',required:true,description:a.needs.join(' ')||a.first.explanation,schema:{type:'string'}})),...a.queries.map(f=>({name:f.name,in:'query',required:!!f.required,description:f.description,schema:inputSchema(f)}))];
-  if(op.idempotencyKey&&op.idempotencyKey!=='not_applicable')parameters.push({name:'Idempotency-Key',in:'header',required:op.idempotencyKey==='required',description:'Use a new request ID for this intention; retain it only for an identical retry. Upload transfer modes and asynchronous requests require it.',schema:{type:'string'}});
+  if(op.group==='Shortcuts'&&op.idempotencyKey==='required')parameters.push({name:'Idempotency-Key',in:'header',required:true,description:'Follow the separate prepared-shortcut execution instructions.',schema:{type:'string'}});
   if(!['GET','HEAD'].includes(op.method)&&op.preferSupported!==false)parameters.push({name:'Prefer',in:'header',required:false,description:'return=minimal requests a short confirmation. Only supported longer requests accept respond-async.',schema:{type:'string',enum:op.asyncEligible?['return=minimal','respond-async','return=minimal, respond-async']:['return=minimal']}});
   if(op.revisionHeader)parameters.push({name:'If-Match',in:'header',required:true,description:'Copy revision from the latest read of this saved shortcut.',schema:{type:'string'}});
   const content=a.responseKind==='binary'?{'application/octet-stream':{schema:{type:'string',format:'binary'}},'application/json':{schema:{type:'object',description:'With delivery=signed, data contains url and expiresIn. Use that temporary URL without Penned authorization.'}}}:{'application/json':{schema:publicResponse(a),...(a.result?{example:a.result}:{})}};
@@ -72,7 +78,7 @@ export function publicOpenAPI(items:DocOperation[],baseURL?:string){
   if(op.connectionScoped===false)entry.servers=[{url:new URL(base).origin}];
   (paths[op.path]??={})[op.method.toLowerCase()]=entry;
  }
- return {openapi:'3.1.0',info:{title:'Penned API',version:'1.0.0',description:'Public integration reference for supported activities. Examples show what to send and the relevant results. Responses may include additional values.'},servers:[{url:base}],security:[{bearerAuth:[]}],components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'}}},paths};
+ return {openapi:'3.1.0',info:{title:'Penned API',version:'1.0.0',description:'Public integration reference for supported activities. Penned assigns new IDs and manages retry protection. Examples show what to send and the relevant results. Responses may include additional values.'},servers:[{url:base}],security:[{bearerAuth:[]}],components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'}},schemas:{PennedBlock:blockContract()}},paths};
 }
 export function publicPostman(items:DocOperation[],baseURL?:string){
  const groups=new Map<string,any[]>();
@@ -80,23 +86,32 @@ export function publicPostman(items:DocOperation[],baseURL?:string){
   const a=activityFor(op),lesson=a.first;
   const path=op.path.replace(/\{([^}]+)\}/g,(_m,name)=>'{{'+name+'}}');
   const query=lesson.query??{};
-  const header=[{key:'Authorization',value:'Bearer {{apiKey}}'},...(lesson.body!==undefined?[{key:'Content-Type',value:'application/json'}]:[]),...(op.preferSupported!==false&&!['GET','HEAD'].includes(op.method)?[{key:'Prefer',value:'return=minimal'}]:[]),...(op.idempotencyKey==='required'?[{key:'Idempotency-Key',value:'{{requestKey}}'}]:[]),...(op.revisionHeader?[{key:'If-Match',value:'{{revision}}'}]:[])];
+  const header=[{key:'Authorization',value:'Bearer {{apiKey}}'},...(lesson.body!==undefined?[{key:'Content-Type',value:'application/json'}]:[]),...(op.preferSupported!==false&&!['GET','HEAD'].includes(op.method)?[{key:'Prefer',value:'return=minimal'}]:[]),...(op.group==='Shortcuts'&&(op.idempotencyKey==='required'||lesson.headers?.['Idempotency-Key'])?[{key:'Idempotency-Key',value:'{{requestKey}}'}]:[]),...Object.entries(lesson.headers??{}).filter(([key])=>key.toLowerCase()!=='idempotency-key').map(([key,value])=>({key,value})),...(op.revisionHeader?[{key:'If-Match',value:'{{revision}}'}]:[])];
   const request:any={method:op.method,header,url:{raw:(op.connectionScoped===false?'{{apiOrigin}}':'{{baseUrl}}')+path+(Object.keys(query).length?'?'+new URLSearchParams(query):''),query:Object.entries(query).map(([key,value])=>({key,value}))},description:[a.goal,...a.needs,lesson.explanation,a.opaqueRequest??''].join('\n\n')};
   if(lesson.body!==undefined)request.body={mode:'raw',raw:JSON.stringify(lesson.body,null,2),options:{raw:{language:'json'}}};
   const group=topicFor(op.operationId).title;
   const list=groups.get(group)??[];list.push({name:a.title,request,response:[]});groups.set(group,list);
  }
  const parameters=[...new Set(items.flatMap(op=>op.pathParameters??[]))];
- return {info:{name:'Penned API',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',description:'Read each request\'s instructions first. Replace illustrative IDs with values found in your Space. Prepared-shortcut saves need the complete definition described in the guide.'},auth:{type:'bearer',bearer:[{key:'token',value:'{{apiKey}}',type:'string'}]},variable:[{key:'baseUrl',value:baseURL??'https://api.penned.im/connections/CONNECTION_ID'},{key:'apiOrigin',value:baseURL?new URL(baseURL).origin:'https://api.penned.im'},{key:'apiKey',value:''},{key:'requestKey',value:''},{key:'revision',value:''},...parameters.map(key=>({key,value:''}))],item:[...groups].map(([name,item])=>({name,item}))};
+ return {info:{name:'Penned API',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',description:'Read each request\'s instructions first. Replace illustrative IDs with values found in your Space. Prepared-shortcut saves need the complete definition described in the guide.'},auth:{type:'bearer',bearer:[{key:'token',value:'{{apiKey}}',type:'string'}]},variable:[{key:'baseUrl',value:baseURL??'https://api.penned.im/connections/CONNECTION_ID'},{key:'apiOrigin',value:baseURL?new URL(baseURL).origin:'https://api.penned.im'},{key:'apiKey',value:''},...(items.some(op=>op.group==='Shortcuts')?[{key:'requestKey',value:''}]:[]),{key:'revision',value:''},...parameters.map(key=>({key,value:''}))],item:[...groups].map(([name,item])=>({name,item}))};
 }
 // Strict output audit, not an authoring substitute. Public output is allowlisted
 // above; this additionally refuses recognizable private artifacts in any format.
 export function publicationIssues(value:unknown,path='publication'):string[]{
  const issues:string[]=[];
- const forbidden=new Set(['$defs','$ref','$schema','topNode','nodes','actions','bundleSHA256','shippingBundleSHA256','responseCoverage','scopeRule','grant_hash','request_json','metadataJSON','appearanceJSON','cardStyleJSON','relativePath','previewPath','conditionalBodyFields','conditionalFields','minimalResponseSchema','readbackRequirements','evidence']);
- const visit=(v:any,p:string)=>{if(!v||typeof v!=='object')return;for(const [k,child]of Object.entries(v)){if(forbidden.has(k))issues.push(p+'.'+k+' is private');visit(child,p+'.'+k);}};
+ const forbidden=new Set(['topNode','nodes','actions','tipTapJSON','attrs','marks','configurationJSON','bundleSHA256','shippingBundleSHA256','responseCoverage','scopeRule','grant_hash','request_json','metadataJSON','appearanceJSON','cardStyleJSON','relativePath','previewPath','conditionalBodyFields','conditionalFields','minimalResponseSchema','readbackRequirements','evidence']);
+ const visit=(v:any,p:string,publicContract=false)=>{
+  if(!v||typeof v!=='object')return;
+  const reviewed=publicContract||v.$id==='urn:penned:public-block:v1';
+  for(const [k,child]of Object.entries(v)){
+   if(forbidden.has(k))issues.push(p+'.'+k+' is private');
+   if(['$defs','$schema'].includes(k)&&!reviewed)issues.push(p+'.'+k+' is not part of the reviewed public block contract');
+   if(k==='$ref'&&!reviewed&&(typeof child!=='string'||!/^#\/components\/schemas\/PennedBlock(?:\/|$)/.test(child)))issues.push(p+'.'+k+' references an unreviewed contract');
+   visit(child,p+'.'+k,reviewed);
+  }
+ };
  visit(value,path);
  const serialized=typeof value==='string'?value:JSON.stringify(value);
- if(/registered-schema\.json|CREATE TABLE|SELECT .+ FROM |recursive reference|Your value|YOUR_FOLDERID|YOUR_OPERATIONID|Complete JSON Schema|class="cell-label"|class="property-name"/.test(serialized))issues.push(path+' contains private, generic or inspector content');
+ if(/tipTapJSON|metadataJSON|configurationJSON|registered-schema\.json|CREATE TABLE|SELECT .+ FROM |recursive reference|Your value|YOUR_FOLDERID|YOUR_OPERATIONID|Complete JSON Schema|class="cell-label"|class="property-name"/.test(serialized))issues.push(path+' contains private, generic or inspector content');
  return issues;
 }

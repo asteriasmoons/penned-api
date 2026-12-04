@@ -273,7 +273,7 @@ language controls and authorized playground around this same instructional text.
 
 ## What this does
 
-Create a new editable document in your connected Penned Space. Start with a title, then add content or choose where the document belongs.
+Create an editable document using a title and your writing. Penned takes care of making the content editable.
 
 ## When to use it
 
@@ -284,91 +284,91 @@ Save a journal entry, collect meeting notes, or capture information from another
 - Use your [connection URL and API key](/docs/getting-started).
 - Allow documents write.
 
-## Create your first document
+## Create your journal in Apple Shortcuts
 
-Send this request to your connection URL followed by /v1/documents. POST means create. Replace the example title with the title you want. The Prefer header asks for a short confirmation, so the example also works with a write-only key.
+Add Get Contents of URL. Use your unique Penned connection URL followed by /v1/documents and choose POST. Add Authorization with Bearer followed by your API key. Choose a JSON request body: title is Text, format is Text set to text, and content is Text containing your writing or a variable. Add Prefer: return=minimal for a short confirmation. You do not need to run code or construct editor data.
 
-```shell
-curl -X POST "$PENNED_API_BASE/v1/documents" \
-  -H "Authorization: Bearer $PENNED_API_KEY" \
-  -H "Prefer: return=minimal" \
-  -H "Content-Type: application/json" \
-  --data '{"title":"My Daily Journal"}'
+```json
+{
+  "title": "My Daily Journal",
+  "format": "text",
+  "content": "Today I made time for a quiet walk."
+}
 ```
 
 ## Customize your document
 
-### Give it a subtitle
+### Start with formatted writing
 
-Add subtitle to the creation request when a short description would help distinguish the document.
+Keep content as Text. Markdown uses # for a heading, ** around bold text, and - [ ] for an unchecked item.
 
 ```json
 {
-  "title": "My Daily Journal",
-  "subtitle": "Thoughts and reflections"
+  "title": "Morning Routine",
+  "format": "markdown",
+  "content": "## A gentle start\n\n- [ ] Drink water\n- [ ] Read a chapter"
 }
 ```
 
-### Start with writing
+### Add Penned content
 
-Add tipTapJSON to create the document with a paragraph. This also needs blocks write permission. Change the text inside text; the surrounding structure makes it editable content in Penned.
+Choose blocks when you need a Grid Card, widget or another Penned-specific component. content is an Array; each item is a Dictionary. This example needs no block IDs.
 
 ```json
 {
-  "title": "My Daily Journal",
-  "tipTapJSON": {
-    "type": "doc",
-    "content": [
-      {
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "Today I made time for a quiet walk."
-          }
-        ]
-      }
-    ]
-  }
+  "title": "Weekend Notes",
+  "format": "blocks",
+  "content": [
+    {
+      "type": "gridCard",
+      "title": "Remember",
+      "text": "Bring a notebook.",
+      "backgroundColor": "#302d36"
+    },
+    {
+      "type": "moodBar",
+      "value": 4,
+      "width": "half"
+    },
+    {
+      "type": "countdown",
+      "title": "My next holiday",
+      "targetDate": "2027-07-01T09:00:00-05:00",
+      "width": "half"
+    }
+  ]
 }
 ```
 
-### Put it in a folder
+### Place it in a folder
 
-First list folders and copy the id of Journals. Use that real value instead of the illustrative folder-journals ID below.
+Find your actual folder first and copy its id. folder-journals is illustrative, not an existing folder in your Space.
 
 ```json
 {
   "title": "My Daily Journal",
-  "folderID": "folder-journals"
+  "folderID": "folder-journals",
+  "format": "text",
+  "content": "Today I made time for a quiet walk."
 }
 ```
 
 ### Create a nested page
 
-First find the parent document and copy its id. parentDocumentID makes the new document a page inside that document. Use the real parent ID instead of document-life-planner.
+Find the intended parent document and copy its id into parentDocumentID. Penned creates the page, saves its writing and inserts its Page block into the parent in the same request. Do not add a second Page block yourself. The response operation includes pageBlockID and parentRevision.
 
 ```json
 {
-  "title": "My Daily Journal",
-  "parentDocumentID": "document-life-planner"
-}
-```
-
-### Choose an icon
-
-doc.text is the standard document symbol. You can also reuse an icon value returned when reading one of your existing documents. Omit icon to use the default, or send null for no icon.
-
-```json
-{
-  "title": "My Daily Journal",
-  "icon": "doc.text"
+  "title": "Weekend Notes",
+  "parentDocumentID": "document-life-planner",
+  "format": "text",
+  "content": "Today I made time for a quiet walk."
 }
 ```
 
 ## What happens next
 
-The document has been created in the connected Space. With no destination specified, it is a top-level document. Keep data.id: use it to read the document, add content or move it later. The example below is an illustrative confirmation; your document ID will be different. Open the same Space in Penned to find your new document.
+The document is saved in the connected Space. In Apple Shortcuts, Get Dictionary Value for data and then id gives you the new document ID. Keep it for adding writing, moving the document or applying an existing style. The app displays the change after its normal synchronization.
 
 Relevant part of an illustrative result; your returned IDs and revisions will differ.
 
@@ -389,12 +389,11 @@ Relevant part of an illustrative result; your returned IDs and revisions will di
 
 ## Useful request details
 
-- `title` (optional): The title people will see in Penned.
-- `subtitle` (optional): A short line below the document title. Send null to remove it.
-- `icon` (optional): Use doc.text for the standard document symbol, reuse an icon returned by an existing document, or send null for no icon. Omit it to keep the default or existing icon.
-- `folderID` (optional): Copy id from List folders to place this document in that folder.
-- `parentDocumentID` (optional): Copy id from Find documents to create a nested page inside that document.
-- `tipTapJSON` (optional): The content to put in the document. Use the complete paragraph, heading, list or other example in the content guide. A replacement must include the content you want to keep.
+- `title` (optional): The document title, such as My Daily Journal.
+- `format` (required): Use text for ordinary writing, markdown for formatted writing, or blocks for Penned content. Choices: `text`, `markdown`, `blocks`.
+- `content` (required): Your writing, or an Array of Penned block Dictionaries when format is blocks.
+- `folderID` (optional): Optional existing folder ID from Find folders.
+- `parentDocumentID` (optional): Optional parent document ID from Find documents.
 
 ## Continue your workflow
 

@@ -8,6 +8,7 @@ import {taskContexts,type TaskMetadata} from './resource-indexes.js';
 import {walk} from './resource-content.js';
 import {nextOccurrence,isFutureOccurrence,validateRule,type RepeatRule} from './resource-recurrence.js';
 import type {NodeJSON} from './editor/blocks.js';
+import {isPublicContentOperation} from './public-content-boundaries.js';
 
 export async function taskRow(db:PoolClient,s:ResourceScope,id:string){
  const r=await db.query('SELECT t.*,d."spaceID",d.revision FROM "documentTasks" t JOIN documents d ON d.id=t."documentID" WHERE t.id=$1 AND d."spaceID"=$2 AND NOT d."isTrashed" AND NOT d."isArchived" AND d."templateID" IS NULL',[id,s.spaceID]);
@@ -76,7 +77,9 @@ async function applySharedTask(db:PoolClient,s:ResourceScope,task:any,next:TaskM
 export async function configureTask(db:PoolClient,s:ResourceScope,id:string,expectedOccurrenceID:string,input:TaskConfig){
  requireGrant(s,'tasks','write');requireGrant(s,'documents','write');await lockSpace(db,s);const row=await taskRow(db,s,id),old=row.metadataJSON as TaskMetadata;
  if(old.occurrenceID!==expectedOccurrenceID)throw new AccessError(409,'stale_occurrence');
- return applySharedTask(db,s,row,configure(old,input),row.checked);
+ const next=configure(old,input);
+ if(isPublicContentOperation()&&JSON.stringify(next)===JSON.stringify(old))return {id,occurrenceID:old.occurrenceID,documents:[]};
+ return applySharedTask(db,s,row,next,row.checked);
 }
 function textForTask(root:NodeJSON,blockID:string){
  let result='';const collect=(n:NodeJSON):string=>n.type==='taskList'?'':n.type==='inlineTag'?'#'+String(n.attrs?.name??''):n.text??(n.content??[]).map(collect).join(' ');
@@ -85,6 +88,10 @@ function textForTask(root:NodeJSON,blockID:string){
 export async function setTaskOccurrence(db:PoolClient,s:ResourceScope,id:string,occurrenceID:string,outcome:'completed'|'skipped'|'reopen',now=Date.now()/1000){
  requireGrant(s,'tasks','write');requireGrant(s,'documents','write');await lockSpace(db,s);const row=await taskRow(db,s,id),old=row.metadataJSON as TaskMetadata,next=structuredClone(old);
  const recurrence=old.recurrence as RepeatRule|undefined|null;let checked=row.checked;
+ if(isPublicContentOperation()&&outcome!=='reopen'){
+  const recorded=old.history.find(h=>h.id===occurrenceID);
+  if(recorded){if((recorded.outcome??'completed')!==outcome)throw new AccessError(409,'occurrence_already_resolved');return {id,occurrenceID:old.occurrenceID,documents:[]};}
+ }
  if(outcome==='reopen'){
   if(old.occurrenceID!==occurrenceID)throw new AccessError(409,'stale_occurrence');
   if(next.history.some(h=>h.id===occurrenceID))next.occurrenceID=newResourceID();checked=false;

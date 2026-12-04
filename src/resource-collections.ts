@@ -29,6 +29,7 @@ export async function getCollection(db:PoolClient,s:ResourceScope,id:string){
 export async function createCollection(db:PoolClient,s:ResourceScope,ownerID:string,name:string,viewName:string,kind:ViewKind,revision:string){
  requireGrant(s,'collections','write');requireGrant(s,'blocks','write');requireGrant(s,'documents','write');await lockSpace(db,s);const owner=await documentRow(db,s,ownerID,false,true);assertRevision(owner,revision);
  if(owner.isArchived||!views.includes(kind)||!name.trim())throw new AccessError(422,'invalid_collection');
+ if((await db.query('SELECT 1 FROM collections WHERE "documentID"=$1',[ownerID])).rowCount)throw new AccessError(409,'document_already_has_collection');
  const id=newResourceID(),viewID=newResourceID(),config=defaultView(kind);
  await db.query('INSERT INTO collections(id,"documentID",name,"activeViewID","createdAt") VALUES($1,$2,$3,$4,now())',[id,ownerID,name.trim(),viewID]);
  await db.query('INSERT INTO "collectionViews"(id,"collectionID",name,kind,"configurationJSON",position) VALUES($1,$2,$3,$4,$5::jsonb,0)',[viewID,id,cleanTitle(viewName,'Main'),kind,JSON.stringify(config)]);
@@ -127,6 +128,7 @@ export async function saveView(db:PoolClient,s:ResourceScope,collectionID:string
  if(id&&!old)throw new AccessError(404,'view_not_found');
  const viewID=id??newResourceID(),config:any={...defaultView(input.kind),...(old?.configurationJSON??{}),...(input.configuration??{})};
  const valid=new Set<string>((await db.query('SELECT id FROM "collectionFields" WHERE "collectionID"=$1',[collectionID])).rows.map(r=>r.id));
+ valid.add('$title');
  if(!Array.isArray(config.visibleFieldIDs)||!Array.isArray(config.filters)||!Array.isArray(config.sorts)||[...config.visibleFieldIDs,...config.filters.map((f:any)=>f.fieldID),...config.sorts.map((f:any)=>f.fieldID)].some(x=>!valid.has(x)))throw new AccessError(422,'view_field_mismatch');
  if(input.kind==='kanban'){
   const columns=config.kanbanColumns;if(!Array.isArray(columns)||!columns.length||new Set(columns.map((x:any)=>x.id)).size!==columns.length||columns.some((x:any)=>typeof x.id!=='string'||typeof x.name!=='string'||!x.name.trim()))throw new AccessError(422,'invalid_kanban_columns');

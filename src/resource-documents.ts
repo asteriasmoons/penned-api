@@ -6,6 +6,7 @@ import { documentRow,folderRow,lockSpace,assertRevision,cleanTitle,requireGrant,
 import { analyzeContent,validateContent,emptyContent,editBlocks,walk,hasComponents,type BlockEdit } from './resource-content.js';
 import { reconcileTags,reconcileTaskReferences } from './resource-indexes.js';
 import { indexBlocks,type NodeJSON } from './editor/blocks.js';
+import {assertPublicContentMutation,isPublicContentOperation} from './public-content-boundaries.js';
 
 export async function listDocuments(db:PoolClient,scope:ResourceScope,after:string|null,limit=50){
  requireGrant(scope,'documents','read');const n=Math.max(1,Math.min(100,limit));
@@ -27,7 +28,16 @@ export async function checkContentReferences(db:PoolClient,scope:ResourceScope,i
   if(reference&&typeof reference.relativePath==='string'&&reference.relativePath){if(typeof reference.attachmentID!=='string'||!reference.attachmentID)throw new AccessError(422,'invalid_attachment_reference');attachmentRefs.push({id:reference.attachmentID,path:reference.relativePath,preview:typeof reference.previewPath==='string'?reference.previewPath:null});}
  });
  for(const page of pages){const d=await documentRow(db,scope,page);if(d.parentDocumentID!==id)throw new AccessError(422,'page_reference_parent_mismatch');}
- for(const collection of collections){const r=await db.query('SELECT 1 FROM collections c JOIN documents d ON d.id=c."documentID" WHERE c.id=$1 AND d."spaceID"=$2 AND NOT d."isTrashed"',[collection,scope.spaceID]);if(!r.rowCount)throw new AccessError(422,'invalid_collection_reference');}
+ for(const collection of collections){
+  const r=await db.query('SELECT c."documentID" FROM collections c JOIN documents d ON d.id=c."documentID" WHERE c.id=$1 AND d."spaceID"=$2 AND NOT d."isTrashed"',[collection,scope.spaceID]);
+  if(!r.rowCount)throw new AccessError(422,'invalid_collection_reference');
+  if(isPublicContentOperation())walk(root,n=>{
+   if(n.type!=='collection'||n.attrs?.collectionID!==collection)return;
+   const attrs=n.attrs??={};
+   if(attrs.documentID&&attrs.documentID!==r.rows[0].documentID)throw new AccessError(422,'invalid_collection_reference');
+   attrs.documentID=r.rows[0].documentID;
+  });
+ }
  for(const path of paths){const r=await db.query("SELECT 1 FROM storage_objects o JOIN attachment_asset_owners a ON a.library_id=o.library_id AND a.relative_path=o.relative_path WHERE o.library_id=$1 AND o.relative_path=$2 AND o.state='ready' AND a.space_id=$3",[scope.libraryID,path,scope.spaceID]);if(!r.rowCount)throw new AccessError(422,'invalid_attachment_reference');}
  for(const ref of attachmentRefs){
   const r=await db.query('SELECT 1 FROM attachments a JOIN documents d ON d.id=a."documentID" LEFT JOIN attachment_lifecycle l ON l.attachment_id=a.id WHERE a.id=$1 AND a."relativePath"=$2 AND d."spaceID"=$3 AND NOT d."isTrashed" AND NOT d."isArchived" AND ($4::text IS NULL OR a."thumbnailRelativePath"=$4) AND l.deleted_at IS NULL',[ref.id,ref.path,scope.spaceID,ref.preview]);
@@ -49,7 +59,7 @@ function validateRelatedWriteGrants(s:ResourceScope,before:NodeJSON|null,after:N
    const relevant=category==='tasks'?n.type==='taskItem'&&a.trackedTask!=null:
     category==='collections'?n.type==='collection':
     n.type==='attachment'||(n.type==='plainCallout'&&(a.clipSource as any)?.file!=null)||(['divider','iconCallout','countdown'].includes(n.type)&&a.imagePath!=null);
-   if(relevant)result.push(JSON.stringify(n));
+   if(relevant)result.push(JSON.stringify(category==='attachments'&&isPublicContentOperation()?{type:n.type,file:n.type==='attachment'?a.file:n.type==='plainCallout'?(a.clipSource as any)?.file:undefined,imagePath:a.imagePath}:n));
   });
   return result.sort().join('\n');
  };
@@ -57,6 +67,7 @@ function validateRelatedWriteGrants(s:ResourceScope,before:NodeJSON|null,after:N
 }
 export async function persistContent(db:PoolClient,scope:ResourceScope,row:any,input:NodeJSON,options:{reconcileTasks?:boolean;skipReferences?:boolean}={}){
  const root=validateContent(input,await allowsComponents(db,scope,row));
+ assertPublicContentMutation(row.tipTapJSON,root);
  validateRelatedWriteGrants(scope,row.tipTapJSON,root);
  if(!options.skipReferences)await checkContentReferences(db,scope,row.id,root);
  const a=analyzeContent(root);

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { Schema, type NodeSpec, type MarkSpec } from 'prosemirror-model';
 import { indexBlocks,type NodeJSON } from './editor/blocks.js';
 import { AccessError } from './auth/authorization.js';
+import {normalizePublicContainers,isPublicContentOperation} from './public-content-boundaries.js';
 type Attributes=Record<string,{default?:unknown;required?:boolean}>;
 type Registered={nodes:Record<string,{content:string;group:string;inline:boolean;atom:boolean;marks:string|null;attrs:Attributes}>;marks:Record<string,{group:string;excludes:string|null;attrs:Attributes}>;topNode:string};
 const catalog=JSON.parse(readFileSync(new URL('./editor/registered-schema.json',import.meta.url),'utf8')) as Registered;
@@ -55,6 +56,16 @@ export function validateContent(input:NodeJSON,allowComponents:boolean,options:{
   }
   if(n.content&&!Array.isArray(n.content))throw new AccessError(422,'invalid_editor_content');
   for(const child of n.content??[])inspect(child,depth+1);
+  if(isPublicContentOperation()&&n.type==='tabs'&&!(n.content??[]).some(c=>c.attrs?.id===n.attrs?.activeTab))n.attrs={...n.attrs,activeTab:n.content?.[0]?.attrs?.id??null};
+  if(isPublicContentOperation()&&n.type==='weekStrip'){
+   const selected=n.attrs?.selectedDate;
+   if(typeof selected==='string'&&!(n.content??[]).some(c=>c.attrs?.date===selected)){
+    const panel:NodeJSON={type:'weekDayPanel',attrs:{date:selected},content:[{type:'paragraph'}]};
+    inspect(panel,depth+1);n.content??=[];n.content.push(panel);
+   }
+   const dates=(n.content??[]).map(c=>c.attrs?.date);
+   if(new Set(dates).size!==dates.length)throw new AccessError(422,'duplicate_calendar_date');
+  }
  }
  inspect(root,0);
  // Historical snapshots are immutable recovery records. Native restore already
@@ -99,7 +110,11 @@ export function editBlocks(input:NodeJSON,edits:BlockEdit[],allowComponents:bool
   if(edit.kind==='insert'){insert(edit.parentID,edit.index,edit.node);continue;}
   const p=find(edit.id),parent=at(p.slice(0,-1)),i=p.at(-1)!,old=parent.content![i];
   if(edit.kind==='replace'){if(edit.node.type!==old.type||edit.node.attrs?.id!==edit.id)throw new AccessError(422,'block_identity_changed');parent.content![i]=structuredClone(edit.node);}
-  else {if(edit.kind==='move'&&edit.parentID){const dest=find(edit.parentID);if(p.every((v,i)=>dest[i]===v))throw new AccessError(422,'cyclic_block_move');}parent.content!.splice(i,1);if(edit.kind==='move')insert(edit.parentID,edit.index,old);}
+  else {
+   if(edit.kind==='move'&&edit.parentID){const dest=find(edit.parentID);if(p.every((v,i)=>dest[i]===v))throw new AccessError(422,'cyclic_block_move');}
+   if(isPublicContentOperation()&&edit.kind==='remove'&&old.type==='tabPanel'&&parent.type==='tabs'&&parent.attrs?.activeTab===old.attrs?.id)parent.attrs={...parent.attrs,activeTab:(parent.content![i+1]??parent.content![i-1])?.attrs?.id??null};
+   parent.content!.splice(i,1);if(edit.kind==='move')insert(edit.parentID,edit.index,old);
+  }
  }
- return validateContent(root,allowComponents);
+ return validateContent(normalizePublicContainers(root),allowComponents);
 }

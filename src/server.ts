@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { pool } from './database.js';
 import { AccessError } from './auth/authorization.js';
+import {PublicContentError} from './public-content.js';
 import { registerAccountRoutes } from './account-routes.js';
 import { registerConnectionRoutes } from './connection-routes.js';
 import {registerRoutes} from './api/routes.js';
@@ -21,7 +22,7 @@ app.setErrorHandler((error,request,reply)=>{
  const candidate=error&&typeof error==='object'&&'statusCode'in error?Number(error.statusCode):0;
  const status=error instanceof AccessError?error.status:400<=candidate&&candidate<500?candidate:500;
  const code=error instanceof AccessError?error.code:status===500?'internal_error':'invalid_request';
- reply.code(status).send({error:{code,message:status===500?'Internal server error':'Request could not be completed',requestId:request.id}});
+ reply.code(status).send({error:{code,message:error instanceof PublicContentError?error.publicMessage:status===500?'Internal server error':'Request could not be completed',requestId:request.id,...(error instanceof PublicContentError?{field:error.field}:{})}});
 });
 installMonitoring(app);
 if(process.env.ACCOUNT_ENABLED==='true')registerAccountRoutes(app);

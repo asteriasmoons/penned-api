@@ -1,6 +1,7 @@
 import {operationStories} from './documentation-content.js';
 import {guides,glossary,legacyGuides} from './documentation-guides.js';
 import {contentRecipes} from './documentation-human.js';
+import {contentWorkflows} from './documentation-content-workflows.js';
 import {activityFor,authoredActivity,activityGroups,topicsFor,topicFor,examplesFor,publicInstructions,publicationIssues} from './documentation-public.js';
 import type {DocOperation,Schema} from './documentation-policy.js';
 export const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -15,10 +16,10 @@ export const operationPath=(op:DocOperation)=>'reference/'+slug(op.group)+'/'+op
 const code=(language:string,value:any)=>'```'+language+'\n'+(typeof value==='string'?value:JSON.stringify(value,null,2))+'\n```';
 const section=(id:string,title:string,body:string):Section=>({id,title,body});
 function operationSections(op:DocOperation,items:DocOperation[]):Section[]{
- const a=activityFor(op),first=examplesFor(op),language=a.first.code?.language??'shell',source=a.first.code?.source??first.cURL;
+ const a=activityFor(op),language=a.first.code?.language??(a.first.body!==undefined?'json':'http'),source=a.first.code?.source??(a.first.body!==undefined?a.first.body:op.method+' '+op.path+(a.first.query?'?'+new URLSearchParams(a.first.query):''));
  const permissions=[...op.requirements,...(op.extraRequirements??[])].map(r=>r.category+' '+r.action.replace('_',' and ')).join(', ');
  const needs=['Use your [connection URL and API key](/docs/getting-started).'+(op.connectionScoped===false?' For this activity, use the API host without /connections/... .':''),...(permissions?['Allow '+permissions+'.']:[]),...a.needs];
- if(op.idempotencyKey==='required')needs.push('Set PENNED_IDEMPOTENCY_KEY to a fresh request ID for this intention. Keep it unchanged only for an identical retry.');
+ if(op.group==='Shortcuts'&&op.idempotencyKey==='required')needs.push('Use the dedicated saved-shortcut execution instructions.');
  if(op.revisionHeader&&!a.first.code)needs.push('Set PENNED_REVISION to revision from the latest read of this saved shortcut.');
  const sections=[section('overview','What this does',a.goal),section('when-to-use-this-endpoint','When to use it',a.when),section('prerequisites','What you need',needs.map(n=>'- '+n).join('\n')),
   section('request-examples',a.first.title,a.first.explanation+(op.pathParameters?.length?'\n\nThe item IDs in this example are illustrative. Replace them with the values obtained in What you need.':'')+'\n\n'+code(language,source))];
@@ -40,6 +41,12 @@ const commonProblems=[
  ['resource_not_found','The selected item could not be found','Find the item again with this connection. Copy its actual ID, not its title or an ID from another Space. It may have been removed or be unavailable to this key.'],
  ['stale_revision','The item changed since you read it','Read the item again, review the intended change and use the newly returned revision. A block change uses its document\'s revision.'],
  ['stale_occurrence','The task instance changed','Read task occurrences again. Confirm that current.id is the instance you intend to change, then use that value.'],
+ ['task_version_required','Choose the task instance you read','Copy occurrenceID or revision from Read task. Penned assigned these values; do not create a request key.'],
+ ['tab_reordering_in_app_only','Change tab order in Penned','You can add, rename, fill and remove tabs through the API, but existing tabs keep their relative order. Reorder them in the app.'],
+ ['in_app_content_only','This content is maintained in Penned','The API preserves app-managed content. Edit supported surrounding blocks individually instead of removing their containing section.'],
+ ['icon_settings_in_app_only','Choose and customize this icon in Penned','Change the allowed text and appearance settings through the API without sending icon names, images or icon colors.'],
+ ['duplicate_calendar_date','This Calendar already has that date','Find its existing date-panel ID in Read content and update or append to that panel. Do not add a second panel for the same date.'],
+ ['document_already_has_collection','Choose another owning document','Each collection has its own owning document in Penned. Create or select a document that does not already own a collection; an existing collection can be referenced without creating another definition.'],
  ['invalid_request_schema','A request value was not accepted','Compare your request with the activity\'s working example. Check spelling, required values and JSON punctuation. Do not add fields from a different activity.'],
  ['rate_limit_exceeded','Requests are arriving too quickly','Wait for Retry-After when supplied and slow down. See Recover from a busy service.']
 ];
@@ -50,6 +57,7 @@ export function publishDocumentation(operations:DocOperation[],_permissions?:unk
  for(const guide of guides)add(guide.path,guide.title,guide.summary,guide.path.startsWith('guides/')?'Guides':'Start here',guide.sections.map(s=>section(s.id??slug(s.title),s.title,s.body)));
  const content=pages.find(p=>p.path==='guides/editor')!;
  content.sections.push(...contentRecipes.map(r=>section(r.id,r.title,r.explanation+'\n\n'+code('json',r.example))));
+ content.sections.push(...contentWorkflows.map(w=>section(w.id,w.title,w.introduction+'\n\n'+w.steps.map((s,i)=>(i+1)+'. '+s.instruction+'\n\n'+s.method+' '+s.path+(s.body===undefined?'':'\n\n'+code('json',s.body))).join('\n\n'))));
  const groups=[...new Set(items.map(o=>o.group))];
  const objectives=topicsFor(items);
  for(const objective of objectives)add('activities/'+objective.id,objective.title,objective.intro,'Activities',[section('choose-an-activity','Choose what you want to do',objective.items.map(link).join('\n'))],{topic:objective.id});

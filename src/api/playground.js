@@ -31,7 +31,7 @@ for (const panel of document.querySelectorAll('.playground')) {
  all('input,select').forEach(control=>control.addEventListener('input',refreshURL));
  refreshURL();
  if(key)key.value=crypto.randomUUID();
- find('[data-new-key]')?.addEventListener('click',()=>{key.value=crypto.randomUUID();});
+ let lastIntent='';
  find('[data-format-json]')?.addEventListener('click',()=>{try{body.value=JSON.stringify(JSON.parse(body.value),null,2);notify('JSON formatted.');}catch{notify('Invalid JSON.');}});
  format?.addEventListener('change',()=>{
   find('[data-file-controls]').hidden=format.value!=='multipart';
@@ -75,7 +75,6 @@ for (const panel of document.querySelectorAll('.playground')) {
   const headers={'X-Penned-Playground':'1','X-Penned-Playground-Target':encodeURIComponent(JSON.stringify(target))};
   if(headers['X-Penned-Playground-Target'].length>8192){notify('Parameters exceed the playground request-header limit.');return;}
   if(mutation){
-   if(key.value)headers['Idempotency-Key']=key.value;
    if(prefer.value)headers.Prefer=prefer.value;
    if(format?.value==='multipart'){
     const file=find('[data-file]').files[0];
@@ -90,6 +89,8 @@ for (const panel of document.querySelectorAll('.playground')) {
    }
   }
   if(method==='DELETE'&&!window.confirm('Send this live deletion request to Penned?'))return;
+  const intent=JSON.stringify({target,prefer:prefer?.value,body:typeof payload==='string'?payload:[find('[data-file]')?.files[0]?.name,find('[data-file]')?.files[0]?.size]});
+  if(key){if(intent!==lastIntent)key.value=crypto.randomUUID();headers['Idempotency-Key']=key.value;lastIntent=intent;}
   send.disabled=true;notify('Sending live request…');
   const started=performance.now();
   try{
@@ -116,8 +117,8 @@ for (const panel of document.querySelectorAll('.playground')) {
    }
    find('[data-status]').textContent=r.status+' '+(r.statusText||'')+' • '+Math.round(performance.now()-started)+' ms';
    find('[data-headers]').textContent=[...r.headers.entries()].filter(([k])=>k.toLowerCase()!=='set-cookie').map(([k,v])=>k+': '+v).join('\n');
-   result.hidden=false;notify(r.ok?'Request completed.':'Request returned an error. Inspect the response.');
-  }catch{notify('Connection failed or interrupted. The server may have received the request; reuse the same idempotency key only for an identical retry.');}
+   result.hidden=false;if(r.ok)lastIntent='';notify(r.ok?'Request completed.':'Request returned an error. Inspect the response.');
+  }catch{notify('Connection interrupted. Retry the unchanged request here to check the same attempt, or inspect its result before starting another creation.');}
   finally{send.disabled=false;}
  });
  copyResponse.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(responseText);notify('Response copied.');}catch{notify('Clipboard unavailable.');}});
