@@ -12,7 +12,7 @@ test('HTTP dispatcher authenticates, projects, persists idempotency and complete
  const db=new PGlite();let app,pool;
  try{
   // Fixture only. Generated source and its disabled routes/policies remain unchanged.
-  cpSync(join(backend,'dist'),join(dir,'dist'),{recursive:true});
+  cpSync(join(backend,'dist'),join(dir,'dist'),{recursive:true,filter:path=>!['documentation','private-documentation'].some(name=>path===join(backend,'dist',name))});
   const enable=new Set(['get_v1_styles','post_v1_styles_id_apply','post_v1_documents','get_v1_documents_id','post_v1_documents_id_duplicate','get_v1_operations_id']);
   const rp=join(dir,'dist/api/routes.json'),pp=join(dir,'dist/auth/policies.json');
   const routes=JSON.parse(readFileSync(rp,'utf8')),policies=JSON.parse(readFileSync(pp,'utf8'));
@@ -52,13 +52,18 @@ test('HTTP dispatcher authenticates, projects, persists idempotency and complete
   assert.equal((await req('POST','/v1/documents','rw',{title:'different'},{'idempotency-key':'create-once'})).statusCode,409);
   res=await req('GET','/v1/documents/'+original.id+'?fields=id,title','rw');assert.deepEqual(res.json().data,{id:original.id,title:'Original'});
   const path='/v1/documents/'+original.id+'/duplicate';
-  res=await req('POST',path,'rw',{}, {prefer:'respond-async'});assert.equal(res.statusCode,400,res.body);
+  res=await req('POST',path,'rw',{}, {prefer:'respond-async'});assert.equal(res.statusCode,202,res.body);const automaticOp=res.json().data.operationID;assert.ok(automaticOp);
   res=await req('POST',path,'rw',{}, {prefer:'respond-async','idempotency-key':'copy-once'});assert.equal(res.statusCode,202,res.body);const op=res.json().data.operationID;
+  assert.notEqual(op,automaticOp,'Separate creation intentions must receive separate server-assigned operation IDs');
   const receipt='/v1/operations/'+op;
   assert.equal((await req('GET',receipt,'rw')).json().data.status,'pending');
   assert.equal((await req('GET',receipt,'wo')).statusCode,404);
   assert.equal(await processNextOperation(undefined,runner),true);
+  assert.equal(await processNextOperation(undefined,runner),true);
+  const automatic=(await req('GET','/v1/operations/'+automaticOp,'rw')).json().data;
+  assert.equal(automatic.status,'completed');assert.notEqual(automatic.result.data.id,original.id);
   res=await req('GET',receipt,'rw');assert.equal(res.statusCode,200,res.body);assert.equal(res.json().data.status,'completed',res.body);assert.notEqual(res.json().data.result.data.id,original.id);
+  assert.notEqual(res.json().data.result.data.id,automatic.result.data.id);
   const repeat=await req('POST',path,'rw',{}, {prefer:'respond-async','idempotency-key':'copy-once'});assert.equal(repeat.json().data.operationID,op);
   assert.equal(await processNextOperation(undefined,runner),false);
   assert.equal((await req('GET','/v1/documents/'+original.id,'wo')).statusCode,403);

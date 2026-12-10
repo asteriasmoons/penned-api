@@ -187,6 +187,11 @@
           "nullable": true,
           "defaultSQL": null
         },
+        "pinnedDocumentIDsJSON": {
+          "type": "text",
+          "nullable": true,
+          "defaultSQL": null
+        },
         "createdAt": {
           "type": "timestamptz",
           "nullable": false,

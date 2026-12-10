@@ -18,7 +18,13 @@ export function decodeMigrationRow(encoded:Buffer):{name:string;row:MigrationRow
  const r=rowSchema.safeParse(raw);if(!r.success)throw new AccessError(422,'migration_invalid_record');
  const row=r.data,definition=Object.hasOwn(migrationTables,row.resource)?migrationTables[row.resource]:undefined;
  if(!definition||stable(Object.keys(row.key).sort())!==stable([...definition.keys].sort()))throw new AccessError(422,'migration_invalid_identity');
- if(row.deleted?row.payload!==null:!row.payload||Object.keys(row.payload).some(k=>!Object.hasOwn(definition.types,k))||Object.keys(definition.types).some(k=>!Object.hasOwn(row.payload!,k))||definition.keys.some(k=>row.payload![k]!==row.key[k]))throw new AccessError(422,'migration_invalid_payload');
+ const optionalColumn=(k:string)=>row.resource==='folders'&&k==='pinnedDocumentIDsJSON';
+ if(row.deleted?row.payload!==null:!row.payload||Object.keys(row.payload).some(k=>!Object.hasOwn(definition.types,k))||Object.keys(definition.types).some(k=>!optionalColumn(k)&&!Object.hasOwn(row.payload!,k))||definition.keys.some(k=>row.payload![k]!==row.key[k]))throw new AccessError(422,'migration_invalid_payload');
+ if(!row.deleted&&row.resource==='folders'&&row.payload?.pinnedDocumentIDsJSON!=null){
+  const value=row.payload.pinnedDocumentIDsJSON;
+  let pins:unknown;try{pins=typeof value==='string'?JSON.parse(value):null;}catch{throw new AccessError(422,'migration_invalid_payload');}
+  if(!Array.isArray(pins)||pins.length>2||pins.some(id=>typeof id!=='string'||!id.trim()||id.length>256)||new Set(pins).size!==pins.length)throw new AccessError(422,'migration_invalid_payload');
+ }
  return {name:row.resource+':'+stable(row.key),row,definition,encoded};
 }
 export function migrationManifest(rows:{name:string;encoded:Buffer}[],assets:{name:string;encoded:Buffer}[]):Manifest{

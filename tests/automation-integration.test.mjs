@@ -44,7 +44,9 @@ test('native account actions preserve content, revisions, task identity, idempot
   const saved=await app.inject({method:'POST',url:'/internal/automation/spaces/'+space+'/shortcuts',headers:{authorization:'Bearer '+token},payload:shortcut});assert.equal(saved.statusCode,200,saved.body);
   const changes=(await db.query("SELECT resource,payload FROM sync_records WHERE resource='automation_shortcuts' AND library_id=$1",[library])).rows;assert.equal(changes.length,1);assert.equal(changes[0].payload.definition.id,'shortcut');
   const foreign=await app.inject({method:'GET',url:'/internal/automation/spaces/other-space/shortcuts/shortcut',headers:{authorization:'Bearer '+token}});assert.equal(foreign.statusCode,404,foreign.body);
+  const receiptCount=async()=>Number((await db.query('SELECT count(*) FROM automation_action_receipts')).rows[0].count);
+  assert.equal(await receiptCount(),5,'Five distinct successful actions produce five receipts; the duplicate replay does not produce another');
   assert.equal((await call('documents.lock',{documentID:doc.id})).statusCode,422);
-  const meta=(await db.query('SELECT count(*) FROM automation_action_receipts')).rows[0];assert.ok(Number(meta.count)>=6);
+  assert.equal(await receiptCount(),5,'A rejected action must not produce a success receipt');
  }finally{await app.close();await db.close();await pool.end();}
 });

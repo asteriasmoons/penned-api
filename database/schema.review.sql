@@ -32,6 +32,7 @@ CREATE TABLE "folders" (
   "title" text NOT NULL,
   "icon" text,
   "iconColorHex" text,
+  "pinnedDocumentIDsJSON" text,
   "createdAt" timestamptz NOT NULL,
   "updatedAt" timestamptz NOT NULL,
   "sortOrder" double precision NOT NULL DEFAULT 0,

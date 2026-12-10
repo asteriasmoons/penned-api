@@ -3,12 +3,13 @@ import {randomUUID} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {AccessError} from './auth/authorization.js';
 import {folderRow,lockSpace,requireGrant,cleanTitle,permitted,type ResourceScope} from './resource-scope.js';
+const publicFolderColumns='id,"spaceID","parentFolderID",title,icon,"iconColorHex","createdAt","updatedAt","sortOrder"';
 export async function listFolders(db:PoolClient,s:ResourceScope){
- requireGrant(s,'folders','read');return (await db.query('SELECT * FROM folders WHERE "spaceID"=$1 ORDER BY "sortOrder",id',[s.spaceID])).rows;
+ requireGrant(s,'folders','read');return (await db.query('SELECT '+publicFolderColumns+' FROM folders WHERE "spaceID"=$1 ORDER BY "sortOrder",id',[s.spaceID])).rows;
 }
 export async function folderChildren(db:PoolClient,s:ResourceScope,id:string){
  requireGrant(s,'folders','read');await folderRow(db,s,id);
- const folders=(await db.query('SELECT * FROM folders WHERE "spaceID"=$1 AND "parentFolderID"=$2 ORDER BY "sortOrder",id',[s.spaceID,id])).rows;
+ const folders=(await db.query('SELECT '+publicFolderColumns+' FROM folders WHERE "spaceID"=$1 AND "parentFolderID"=$2 ORDER BY "sortOrder",id',[s.spaceID,id])).rows;
  const documents=permitted(s,'documents','read')?(await db.query('SELECT id,title,subtitle,revision FROM documents WHERE "spaceID"=$1 AND "folderID"=$2 AND "parentDocumentID" IS NULL AND NOT "isTrashed" AND NOT "isArchived" AND "templateID" IS NULL ORDER BY "sortOrder",id',[s.spaceID,id])).rows:[];
  return {folders,documents};
 }

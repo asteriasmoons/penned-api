@@ -22,8 +22,8 @@ export function actionInputValues(action:Definition,parameters:Values):Values {
    const path=field.stores==='relativePath'?(record(value.file)?value.file.relativePath:value.relativePath):value.id;
    if(typeof path==='string')parent[key]=path;
   }
-  if(field.control==='documentBody'&&typeof value==='string')parent[key]={type:'doc',content:value.split('\n').map(paragraph)};
-  if(field.control==='documentBody'&&record(value)&&record(value.tipTapJSON))parent[key]=value.tipTapJSON as JSONValue;
+  if(['documentBody','contentDocument'].includes(field.control)&&typeof value==='string')parent[key]={type:'doc',content:value.split('\n').map(paragraph)};
+  if(['documentBody','contentDocument'].includes(field.control)&&record(value)&&record(value.tipTapJSON))parent[key]=value.tipTapJSON as JSONValue;
   if(field.control==='block'&&typeof value==='string')parent[key]=paragraph(value);
   if(field.control==='block'&&record(value)&&record(value.node))parent[key]=value.node as JSONValue;
   if(field.control==='date'&&field.storage?.startsWith('unixSeconds')&&typeof value==='string'&&Number.isFinite(Date.parse(value))){const seconds=Date.parse(value)/1000;parent[key]=field.storage==='unixSecondsText'?String(seconds):seconds;}

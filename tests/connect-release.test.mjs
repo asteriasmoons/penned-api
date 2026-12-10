@@ -25,7 +25,9 @@ test('Connect release has implemented routes, matching permissions, async work a
   assert.ok(handlers[r.operationId]||r.handler==='operationReceipt',r.operationId);
  }
  const catalog=json('dist/documentation/catalog.json').operations;
- assert.deepEqual(catalog.filter(x=>x.enabled).map(x=>x.operationId).sort(),enabled.map(x=>x.operationId).sort());
+ const registeredIDs=new Set(routes.map(r=>r.operationId));
+ assert.equal(new Set(catalog.map(x=>x.operationId)).size,catalog.length,'Published operation IDs must be unique');
+ assert.deepEqual(catalog.filter(x=>registeredIDs.has(x.operationId)).map(x=>x.operationId).sort(),enabled.map(x=>x.operationId).sort());
 });
 
 test('complete Connect and native route registration succeeds and every external operation rejects anonymous requests',async()=>{

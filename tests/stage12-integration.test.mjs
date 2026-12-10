@@ -11,9 +11,9 @@ test('native account sessions and the selected-key playground execute against on
  const dir=mkdtempSync(join(backend,'.stage12-docs-'));
  const db=new PGlite();let app,pool;
  try{
-  cpSync(join(backend,'dist'),join(dir,'dist'),{recursive:true});
+  cpSync(join(backend,'dist'),join(dir,'dist'),{recursive:true,filter:path=>path!==join(backend,'dist/documentation')});
   const enable=new Set(['post_v1_documents','get_v1_documents_id']);
-  const rp=join(dir,'dist/api/routes.json'),pp=join(dir,'dist/auth/policies.json'),cp=join(dir,'dist/documentation/catalog.json');
+  const rp=join(dir,'dist/api/routes.json'),pp=join(dir,'dist/auth/policies.json'),cp=join(dir,'dist/private-documentation/catalog.json');
   const routes=JSON.parse(readFileSync(rp,'utf8')),policies=JSON.parse(readFileSync(pp,'utf8')),catalog=JSON.parse(readFileSync(cp,'utf8'));
   for(const r of routes)if(enable.has(r.operationId)){r.register=true;policies[r.operationId].enabled=true;}
   for(const item of catalog.operations)if(enable.has(item.operationId))item.enabled=true;

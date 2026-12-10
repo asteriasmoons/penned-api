@@ -97,6 +97,10 @@ async function currentRow(db:PoolClient,s:AccountScope,row:MigrationRow,def:Tabl
 }
 async function putRow(db:PoolClient,s:AccountScope,row:MigrationRow,def:TableDefinition){
  const data={...row.payload!};
+ if(row.resource==='folders'&&!Object.hasOwn(data,'pinnedDocumentIDsJSON')){
+  const previous=(await db.query('SELECT "pinnedDocumentIDsJSON" FROM folders WHERE id=$1',[row.key.id])).rows[0];
+  data.pinnedDocumentIDsJSON=previous?.pinnedDocumentIDsJSON??null;
+ }
  if(row.resource==='documents'){
   const existing=(await db.query('SELECT revision::text FROM documents WHERE id=$1',[row.key.id])).rows[0];
   if(existing)data.revision=String(BigInt(existing.revision)+1n);

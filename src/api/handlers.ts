@@ -43,7 +43,7 @@ const readDoc:Handler=async c=>{
  if(kind==='template')requireGrant(c.s,'templates','read');if(kind==='dailyNote')requireGrant(c.s,'daily_notes','read');
  return publicDoc(c,r);
 };
-const readFolder:Handler=async c=>withRevision(await folderRow(c.db,c.s,c.p.id));
+const readFolder:Handler=async c=>withRevision(pick(await folderRow(c.db,c.s,c.p.id),['id','spaceID','parentFolderID','title','icon','iconColorHex','createdAt','updatedAt','sortOrder']));
 const readTemplate:Handler=async c=>withRevision(pick(await T.templateRow(c.db,c.s,c.p.id),['id','title','templateDescription','icon','category','isBuiltIn','rootDocumentID','createdAt','updatedAt']));
 const readTask:Handler=async c=>K.taskRow(c.db,c.s,c.p.id);
 const daily=async(c:Context)=>{T.civilDate(c.p.date);const r=await c.db.query('SELECT * FROM documents WHERE "spaceID"=$1 AND "dailyNoteDate"=$2 AND NOT "isTrashed" AND NOT "isArchived"',[c.s.spaceID,c.p.date]);if(!r.rowCount)throw new AccessError(404,'daily_note_not_found');return r.rows[0];};

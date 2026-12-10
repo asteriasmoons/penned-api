@@ -9,8 +9,12 @@
     {
       "file": "0002_automation.sql",
       "sha256": "dbacf1b6134bfd8b06c735195ebb424dd6749fe77523674c1cd016139be9bb88"
+    },
+    {
+      "file": "0003_folder_pinning.sql",
+      "sha256": "c200bd35007d9c5c9c31f25bcb7e32cd21837cce0dc2e1a4eb2be71a449cec10"
     }
   ],
-  "sourceReviewSHA256": "c96ebb42b5b5c4aae7ee3e48e69f789d60e1999a58931a87f5c9175f37ff909a",
-  "note": "Owner authorized initial infrastructure install (0001) and additive automation feature tables (0002)."
+  "sourceReviewSHA256": "33791285a4e9448ad71a1daba944e74e7368372ab027d2698e3e291a3493db90",
+  "note": "Existing initial infrastructure (0001) and automation (0002) migrations retained. Additive folder pinning migration (0003) is queued; release approval must be separately verified and refreshed before deployment. No migration was executed."
 }

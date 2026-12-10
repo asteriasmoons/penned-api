@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateFeatureFlags,readPositiveInt} from '../dist/infrastructure-policy.js';
-test('Connect flags cannot activate on a native-only release',()=>{
+test('public documentation is independent while Connect execution flags remain gated',()=>{
  assert.throws(()=>validateFeatureFlags({CONNECT_PLAYGROUND_ENABLED:'true'}));
- assert.throws(()=>validateFeatureFlags({CONNECT_DOCS_ENABLED:'true'}));
+ assert.doesNotThrow(()=>validateFeatureFlags({CONNECT_DOCS_ENABLED:'true',CONNECT_ENABLED:'false'}));
+ assert.throws(()=>validateFeatureFlags({CONNECT_DOCS_ENABLED:'true',CONNECT_PLAYGROUND_ENABLED:'true',CONNECT_ENABLED:'false'}));
+ assert.throws(()=>validateFeatureFlags({CONNECT_DOCS_ENABLED:'false',CONNECT_PLAYGROUND_ENABLED:'true',CONNECT_ENABLED:'true'}));
+ assert.throws(()=>validateFeatureFlags({ASYNC_API_WORKER_ENABLED:'true'}));
  assert.throws(()=>validateFeatureFlags({WEBHOOK_WORKER_ENABLED:'true'}));
  assert.doesNotThrow(()=>validateFeatureFlags({ACCOUNT_ENABLED:'true',NATIVE_SYNC_ENABLED:'true',NATIVE_MIGRATION_ENABLED:'true',CONNECT_ENABLED:'false'}));
 });
