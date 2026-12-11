@@ -18,7 +18,7 @@
     "deployment/migrations/0003_folder_pinning.sql": "c200bd35007d9c5c9c31f25bcb7e32cd21837cce0dc2e1a4eb2be71a449cec10",
     "deployment/migrations/manifest.json": "e670d32af8e138fa99533f5d7b7abc1d6c6f3ccae16f76a34a960fbffa0261ff",
     "deployment/profiles.json": "c3835266b30ebb160a61af5a6c59e0b3d72db06035290d56d44621ee29d74f0a",
-    "deployment/railway/Dockerfile.worker": "bb01606e645919557ed36fac923ab5702b333d1fae3ab2ca4987b8c56f268f29",
+    "deployment/railway/Dockerfile.worker": "f9f380d148435a0f9fffb3de09555fd83ea08b0859cf334e53ee8d5aa676c2ec",
     "deployment/railway/backend.env.example": "b879a1f5948e92a80bcfb08d4c8cfd37a465788f10be9ab436e207168cbd8dc5",
     "deployment/railway/railway.review.ts": "64a74c3c0a7311d01f8d62655e799cee46808947ca3cb373444ffbe14eb2cc01",
     "deployment/railway/services.json": "5a44b74a7ebeb97e20f801e89def2b38e04cb1dcf587c8ddbe77a0c2d97b41e7",

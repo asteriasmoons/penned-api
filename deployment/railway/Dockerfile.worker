@@ -20,6 +20,7 @@ COPY scripts ./scripts
 COPY tests ./tests
 COPY database ./database
 COPY deployment ./deployment
+COPY docs ./docs
 COPY .github ./.github
 RUN npm run build
 ENV NODE_ENV=production
